@@ -4,6 +4,7 @@ import HumanReviewTrust from '@/components/HumanReviewTrustBanner';
 import HumanReviewHowItWorks from '@/components/HumanReviewHowItWorks';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/human-review' },
   title: 'Human Expert Review',
   description:
     'See how Human Expert Review works — a real passport photo specialist reviews your image and guides you to a compliant result.',

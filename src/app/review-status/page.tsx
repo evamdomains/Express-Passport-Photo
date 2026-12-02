@@ -4,7 +4,9 @@ import ReviewStatus from '@/components/ReviewStatus';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Photo Review Status' };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: 'Photo Review Status' };
 
 function StatusLoading() {
   return (

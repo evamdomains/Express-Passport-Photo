@@ -20,8 +20,11 @@ const poppins = Poppins({
   display: 'swap',
 });
 
-const BEFORE_IMG = '/images/backgrounds/1.png'; // raw selfie (room background)
-const AFTER_IMG = '/images/backgrounds/2.png';  // same person, background removed → white
+// 640px WebP derivatives of 1.png / 2.png (~20 KB each vs ~1.5 MB PNGs).
+const BEFORE_IMG = '/images/optimized/step-before.webp'; // raw selfie (room background)
+const AFTER_IMG = '/images/optimized/step-after.webp';   // same person, background removed → white
+const BEFORE_DIM = { width: 640, height: 661 } as const;
+const AFTER_DIM = { width: 640, height: 743 } as const;
 
 const PARTICLE_COLORS = ['#c7d2fe', '#bfdbfe', '#bbf7d0', '#ddd6fe', '#fce7f3', '#fed7aa'];
 
@@ -117,13 +120,13 @@ export default function HowItWorks() {
             <div className={cx('visual', 'v1')}>
               <div className={styles['v1-photo']}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={BEFORE_IMG} alt="Man taking a selfie" loading="eager" width={480} />
+                <img src={BEFORE_IMG} alt="Man taking a selfie" loading="lazy" decoding="async" {...BEFORE_DIM} />
               </div>
               <div className={styles['v1-upload']}>
                 <div className={styles['upload-card']}>
                   <div className={styles['uc-thumb']}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={BEFORE_IMG} alt="Photo preview" />
+                    <img src={BEFORE_IMG} alt="" loading="lazy" decoding="async" {...BEFORE_DIM} />
                   </div>
                   <div className={styles['uc-icon']}>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M12 5l-5 5M12 5l5 5" /></svg>
@@ -180,14 +183,14 @@ export default function HowItWorks() {
               {/* Before: natural background selfie */}
               <div className={styles['v2-before']}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={BEFORE_IMG} alt="Original selfie with natural background" />
+                <img src={BEFORE_IMG} alt="Original selfie with natural background" loading="lazy" decoding="async" {...BEFORE_DIM} />
                 <span className={cx('v2-label', 'v2-label-before')}>Before</span>
               </div>
 
               {/* Center: AI divider badge */}
               <div className={styles['v2-center']}>
                 <div className={styles['v2-scan']} aria-hidden="true" />
-                <div className={styles['v2-ai-dot']} aria-label="AI processing">
+                <div className={styles['v2-ai-dot']} aria-hidden="true">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" /></svg>
                 </div>
                 <span className={styles['v2-ai-text']}>AI</span>
@@ -196,7 +199,7 @@ export default function HowItWorks() {
               {/* After: white background result */}
               <div className={styles['v2-after']}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={AFTER_IMG} alt="Passport photo with white background" />
+                <img src={AFTER_IMG} alt="Passport photo with white background" loading="lazy" decoding="async" {...AFTER_DIM} />
                 <div className={styles['v2-removed-tag']} aria-hidden="true">
                   <span>✓ Background</span>
                   <span>Removed</span>
@@ -241,22 +244,24 @@ export default function HowItWorks() {
                     <div className={styles['lp-screen-inner']}>
                       <div className={styles['lp-passport']}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={AFTER_IMG} alt="Passport photo on screen" />
+                        <img src={AFTER_IMG} alt="" loading="lazy" decoding="async" {...AFTER_DIM} />
                       </div>
                     </div>
                   </div>
                   <div className={styles['lp-hinge']} />
                   <div className={styles['lp-base']} />
                 </div>
-                <button className={styles['dl-btn']} type="button">
+                {/* Illustration only — a <span>, not a <button>, so it isn't a
+                    focusable control that does nothing. */}
+                <span className={styles['dl-btn']} aria-hidden="true">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v10M7 15l5 5 5-5M4 20h16" /></svg>
                   Download
-                </button>
+                </span>
                 <span className={styles['dl-caption']}>Instant digital file</span>
               </div>
 
               {/* OR */}
-              <div className={styles['v3-or']} aria-label="or">
+              <div className={styles['v3-or']} aria-hidden="true">
                 <div className={styles['or-line']} />
                 <div className={styles['or-badge']}>OR</div>
                 <div className={styles['or-line']} />
@@ -266,7 +271,7 @@ export default function HowItWorks() {
               <div className={styles['v3-col']}>
                 <span className={styles['v3-label']}>Pick up</span>
                 <div className={styles['cvs-store-wrap']}>
-                  <div className={styles['cvs-storefront']} aria-label="CVS store">
+                  <div className={styles['cvs-storefront']} role="img" aria-label="CVS store">
                     <div className={styles['cvs-sky']} />
                     <div className={styles['cvs-building']} />
                     <div className={styles['cvs-signboard']}>
@@ -276,11 +281,11 @@ export default function HowItWorks() {
                     <div className={cx('cvs-win', 'L')} />
                     <div className={cx('cvs-win', 'R')} />
                   </div>
-                  <div className={styles['print-grid']} aria-label="Printed passport photos">
+                  <div className={styles['print-grid']} role="img" aria-label="Printed passport photos">
                     {[1, 2, 3, 4].map((n) => (
                       <div key={n} className={styles['print-cell']}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={AFTER_IMG} alt={`Print ${n}`} />
+                        <img src={AFTER_IMG} alt="" loading="lazy" decoding="async" {...AFTER_DIM} />
                       </div>
                     ))}
                   </div>

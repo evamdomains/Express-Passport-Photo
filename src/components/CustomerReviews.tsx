@@ -82,7 +82,7 @@ export const SAMPLE_REVIEWS: Review[] = [
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className={styles.stars} aria-label={`${rating} out of 5 stars`}>
+    <div className={styles.stars} role="img" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg
           key={i}

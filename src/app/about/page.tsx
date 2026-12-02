@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About Us',
   description:
     'Express Passport Photo helps you get government-compliant passport and ID photos in seconds — AI processing, optional human expert review, a money-back guarantee, and photos deleted within 48 hours.',

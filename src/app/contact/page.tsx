@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact' },
   title: 'Contact Us',
   description:
     'Get in touch with the Express Passport Photo team. Ask about compliance, difficult photos, or baby passport help — a real expert will reply to you.',

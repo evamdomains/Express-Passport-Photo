@@ -3,6 +3,7 @@ import CustomerReviews from '@/components/CustomerReviews';
 import ReviewForm from '@/components/ReviewForm';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/reviews' },
   title: 'Customer Reviews',
   description:
     'Read real customer reviews of Express Passport Photo and leave your own rating — see why thousands trust us for compliant passport & ID photos.',

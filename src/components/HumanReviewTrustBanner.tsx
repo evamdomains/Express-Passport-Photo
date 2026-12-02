@@ -68,9 +68,12 @@ export default function HumanReviewTrustBanner() {
             <div className={styles.shine} aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/backgrounds/HR.png"
+              src="/images/optimized/hr-banner.webp"
               alt="Every photo personally reviewed by a passport expert — 100% human reviewed, meets official government standards, trusted by thousands of customers."
+              width={1400}
+              height={438}
               loading="lazy"
+              decoding="async"
               className={styles.img}
             />
           </div>

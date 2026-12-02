@@ -14,7 +14,7 @@ import type { PublicReview } from '@/types/review';
  */
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="mb-2 flex gap-0.5 text-sm" aria-label={`${rating} out of 5 stars`}>
+    <div className="mb-2 flex gap-0.5 text-sm" role="img" aria-label={`${rating} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <span key={i} className={i < rating ? 'text-yellow-400' : 'text-white/25'} aria-hidden="true">
           ★

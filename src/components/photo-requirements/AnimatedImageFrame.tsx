@@ -10,7 +10,17 @@ import styles from '../HumanReviewTrustBanner.module.css';
  * Honors prefers-reduced-motion (tilt disabled; CSS animations stop via the
  * shared module's media query).
  */
-export default function AnimatedImageFrame({ src, alt }: { src: string; alt: string }) {
+export default function AnimatedImageFrame({
+  src,
+  alt,
+  width,
+  height,
+}: {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,7 +54,7 @@ export default function AnimatedImageFrame({ src, alt }: { src: string; alt: str
       <div ref={frameRef} className={styles.frame}>
         <div className={styles.shine} aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={alt} loading="lazy" className={styles.img} />
+        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" className={styles.img} />
       </div>
     </div>
   );

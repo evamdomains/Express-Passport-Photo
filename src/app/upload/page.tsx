@@ -6,6 +6,7 @@ import AutoScrollToStart from '@/components/AutoScrollToStart';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/upload' },
   title: 'Upload Your Photo — Get a Compliant Passport Photo in 60 Seconds',
   description: 'Upload your selfie and get a print-ready, government-accepted passport photo in under 60 seconds.',
 };

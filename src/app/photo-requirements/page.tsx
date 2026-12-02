@@ -5,7 +5,7 @@ import RequirementSection, {
 } from '@/components/photo-requirements/RequirementSection';
 
 export const metadata: Metadata = {
-  title: 'Photo Requirements | Express Passport Photo',
+  title: 'Passport Photo Requirements & Examples',
   description:
     'Learn the official passport photo requirements including pose, glasses, clothing, babies, toddlers, examples, and common mistakes before uploading your passport photo.',
   alternates: { canonical: '/photo-requirements' },
@@ -37,7 +37,9 @@ const SECTIONS: RequirementSectionData[] = [
     title: 'Pose & expression',
     subtitle: 'How to position your head and face',
     icon: PoseIcon,
-    image: '/images/backgrounds/Pose%26Expression.png',
+    image: '/images/optimized/req-pose-expression.webp',
+    imageWidth: 1400,
+    imageHeight: 933,
     defaultOpen: true,
     description:
       'Your face must point straight at the camera with a calm, natural expression. The whole face needs to be visible and evenly lit, with no shadows. These are the rules examiners check most closely, so getting them right is the single best way to pass the first time.',
@@ -90,7 +92,9 @@ const SECTIONS: RequirementSectionData[] = [
     title: 'Clothing, hats & glasses',
     subtitle: 'What you can and cannot wear',
     icon: ClothingIcon,
-    image: '/images/backgrounds/Clothing,%20Hats%20%26%20Glasses.png',
+    image: '/images/optimized/req-clothing-hats-glasses.webp',
+    imageWidth: 1400,
+    imageHeight: 933,
     description:
       'Everyday clothing is fine, and religious clothing is allowed as long as it does not cover the face. Glasses are not accepted because reflections and frames can obscure the eyes, which government systems must see clearly. Hats, caps, masks, headphones, and hair across the eyes are also not allowed.',
     doRules: [
@@ -140,7 +144,9 @@ const SECTIONS: RequirementSectionData[] = [
     title: 'Babies & toddlers',
     subtitle: 'Relaxed rules for infants — different from adults',
     icon: BabyIcon,
-    image: '/images/backgrounds/Babies%20%26%20Toddlers.png',
+    image: '/images/optimized/req-babies-toddlers.webp',
+    imageWidth: 1369,
+    imageHeight: 1149,
     description:
       'Baby and toddler photos follow different, more forgiving rules than adults. Infants breathe through slightly parted lips, can’t hold a perfectly neutral face, tilt their heads, and don’t always open both eyes equally — so those rules are relaxed. What still gets rejected is a genuinely non-compliant photo: crying, laughing, a wide-open mouth, fully closed eyes, an extreme head angle, or anything covering the face.',
     doRules: [

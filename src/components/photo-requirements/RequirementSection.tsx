@@ -11,6 +11,9 @@ export interface RequirementSectionData {
   icon: React.ReactNode;
   /** Optional lead illustration shown (animated) when the section is expanded. */
   image?: string;
+  /** Intrinsic size of the image, so the browser reserves its space (no layout shift). */
+  imageWidth?: number;
+  imageHeight?: number;
   description: string;
   doRules?: RequirementRule[];
   dontRules?: RequirementRule[];
@@ -41,7 +44,12 @@ export default function RequirementSection({ data }: { data: RequirementSectionD
     >
       {data.image && (
         <div className="mb-2">
-          <AnimatedImageFrame src={data.image} alt={`${data.title} — passport photo examples`} />
+          <AnimatedImageFrame
+            src={data.image}
+            alt={`${data.title} — passport photo examples`}
+            width={data.imageWidth}
+            height={data.imageHeight}
+          />
         </div>
       )}
 

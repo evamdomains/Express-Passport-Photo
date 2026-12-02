@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AdminOrderCard from '@/components/AdminOrderCard';
 import AdminReviewModeration from '@/components/AdminReviewModeration';
@@ -5,6 +6,8 @@ import type { Order } from '@/types/order';
 import type { Review } from '@/types/review';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
   const supabase = createAdminClient();

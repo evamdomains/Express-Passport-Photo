@@ -1,34 +1,45 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Image from 'next/image';
-import Script from 'next/script';
 import { Inter } from 'next/font/google';
 import TrustBar from '@/components/TrustBar';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import MainNav from '@/components/MainNav';
+import DeferredHubSpot from '@/components/DeferredHubSpot';
+import { OG_IMAGE, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
-// Brand logo: the original logo.jpeg, trimmed of its large white margins and
-// with the surrounding white made transparent (interior silhouette preserved),
-// so it fills the space and sits cleanly on both the white header and gray
-// footer. `unoptimized` keeps Next from re-encoding to WebP and flattening the
-// alpha onto white. Intrinsic size of the processed PNG below.
-const LOGO_SRC = '/images/backgrounds/logo-mark.png';
-const LOGO_W = 922;
-const LOGO_H = 788;
+// Brand logo: the trimmed, transparent logo-mark resized to 2× its largest
+// on-screen size (56px tall in the footer) — 7 KB instead of the 668 KB
+// 922×788 original, which was being downloaded on every page. `unoptimized`
+// serves the PNG as-is (it is already tiny) and keeps the alpha channel.
+const LOGO_SRC = '/images/optimized/logo-mark.png';
+const LOGO_W = 131;
+const LOGO_H = 112;
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
+const DEFAULT_DESCRIPTION =
+  'ICAO-compliant passport photos in 60 seconds. AI removes the background and checks compliance. Digital download $0.99. CVS/Walgreens pickup $0.99. Money-back guarantee.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#1e40af',
+};
+
+// NOTE: no site-wide `alternates.canonical` here. A canonical set in the root
+// layout is inherited by every page that doesn't override it, which told Google
+// that /about, /contact, /reviews, etc. were duplicates of the homepage. Each
+// indexable page now declares its own canonical.
 export const metadata: Metadata = {
   title: {
-    default: 'Passport Photo Online — $0.99 | ICAO Compliant | Express Passport Photo',
+    default: 'Passport Photo Online — $0.99 | Express Passport Photo',
     template: '%s | Express Passport Photo',
   },
-  description:
-    'ICAO-compliant passport photos in 30 seconds. AI removes background, checks compliance. Digital download $0.99. CVS/Walgreens pickup $0.99. Money-back guarantee.',
-  metadataBase: new URL('https://expresspassportphoto.com'),
-  alternates: {
-    canonical: 'https://expresspassportphoto.com',
-  },
+  description: DEFAULT_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'Express Passport Photo',
+  formatDetection: { telephone: false },
   verification: {
     google: 'jEtgw3CtKWI9Uvk5XWVr5JZ4WE-abIX7PHq34g3T8Kw',
   },
@@ -37,12 +48,64 @@ export const metadata: Metadata = {
     shortcut: '/images/backgrounds/favicon.png',
     apple: '/images/backgrounds/favicon.png',
   },
+  // No og:title / og:description here on purpose: social sites fall back to
+  // each page's own <title>/<meta description>, whereas a value set here would
+  // be inherited by every page and make them all share as the homepage.
+  // NOTE: Next replaces (not merges) `openGraph`/`twitter` when a page sets
+  // its own, so pages that override must repeat `images` — see OG_IMAGE.
   openGraph: {
     siteName: 'Express Passport Photo',
     type: 'website',
-    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+    locale: 'en_US',
+    images: [OG_IMAGE],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: {
+    card: 'summary_large_image',
+    images: [OG_IMAGE.url],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
+};
+
+const ORGANIZATION_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_URL}/#business`,
+      name: 'Express Passport Photo',
+      image: `${SITE_URL}/og-image.png`,
+      logo: `${SITE_URL}/images/optimized/logo-mark.png`,
+      url: SITE_URL,
+      email: 'info@expresspassportphoto.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '11175 Cicero Drive, Suite 100',
+        addressLocality: 'Alpharetta',
+        addressRegion: 'GA',
+        postalCode: '30022',
+        addressCountry: 'US',
+      },
+      priceRange: '$',
+      description:
+        'AI-powered passport photo service. Get a government-compliant passport photo in 60 seconds. Digital download or CVS/Walgreens pickup. Money-back guarantee.',
+      sameAs: [
+        'https://www.instagram.com/expresspassportphoto/',
+        'https://www.facebook.com/profile.php?id=61590395594175',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: 'Express Passport Photo',
+      publisher: { '@id': `${SITE_URL}/#business` },
+      inLanguage: 'en-US',
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -184,7 +247,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
 
-            <div className="border-t border-gray-200 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+            <div className="border-t border-gray-200 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
               <p>© 2026 Express Passport Photo. All rights reserved.</p>
               <p>Not affiliated with, or endorsed by, any government agency.</p>
             </div>
@@ -193,47 +256,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <StickyMobileCTA />
 
-        <Script
-          id="local-business-schema"
+        {/* Structured data rendered into the server HTML (next/script injected it
+            client-side, so crawlers that don't run JS never saw it). */}
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'LocalBusiness',
-              name: 'Express Passport Photo',
-              image: 'https://expresspassportphoto.com/og-image.png',
-              url: 'https://expresspassportphoto.com',
-              telephone: '',
-              email: 'info@expresspassportphoto.com',
-              address: {
-                '@type': 'PostalAddress',
-                streetAddress: '11175 Cicero Drive, Suite 100',
-                addressLocality: 'Alpharetta',
-                addressRegion: 'GA',
-                postalCode: '30022',
-                addressCountry: 'US',
-              },
-              priceRange: '$',
-              description:
-                'AI-powered passport photo service. Get a government-compliant passport photo in 30 seconds. Digital download or CVS/Walgreens pickup. Money-back guarantee.',
-              sameAs: [
-                'https://www.instagram.com/expresspassportphoto/',
-                'https://www.facebook.com/profile.php?id=61590395594175',
-              ],
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }}
         />
 
         {/* HubSpot live chat — loads only when the portal ID is configured, so it
             stays inert until you set NEXT_PUBLIC_HUBSPOT_PORTAL_ID. The widget
             is used both as a trust/enquiry chat and as the channel our review
-            team uses to confirm pass/fail on human-review orders. */}
+            team uses to confirm pass/fail on human-review orders. It is loaded
+            on the visitor's first interaction (see DeferredHubSpot) so it no
+            longer slows the initial page load. */}
         {process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID && (
-          <Script
-            id="hs-script-loader"
-            strategy="afterInteractive"
-            src={`//js.hs-scripts.com/${process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID}.js`}
-          />
+          <DeferredHubSpot portalId={process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID} />
         )}
       </body>
     </html>

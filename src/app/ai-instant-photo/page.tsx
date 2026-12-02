@@ -3,6 +3,7 @@ import Link from 'next/link';
 import HowItWorks from '@/components/HowItWorks';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/ai-instant-photo' },
   title: 'AI Instant Photo',
   description:
     'Get a government-compliant passport photo in three steps, under 5 minutes. AI removes the background and checks compliance automatically.',

@@ -6,17 +6,35 @@ import HowItWorks from '@/components/HowItWorks';
 import HumanReviewMarketing from '@/components/HumanReviewSections';
 import HomeReviewsMarquee from '@/components/HomeReviewsMarquee';
 import OrderStatusLookup from '@/components/OrderStatusLookup';
+import { OG_IMAGE } from '@/lib/seo';
+
+const HOME_TITLE = 'Passport Photo Online in 60 Seconds — $0.99 | Express Passport Photo';
+const HOME_DESCRIPTION =
+  'Get a government-accepted passport photo in 60 seconds. AI removes the background and checks compliance. Instant digital download $0.99. CVS/Walgreens pickup $0.99.';
 
 export const metadata: Metadata = {
-  title: 'Passport Photo Online — $0.99 | ICAO Compliant | 60 Seconds',
-  description:
-    'Get a government-accepted passport photo in 60 seconds. AI removes background, checks compliance. Instant digital download $0.99. CVS/Walgreens pickup $0.99.',
+  // `absolute` so the layout's "| Express Passport Photo" template isn't
+  // appended a second time (keeps the title under ~70 chars for the SERP).
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    url: '/',
+    type: 'website',
+    siteName: 'Express Passport Photo',
+    locale: 'en_US',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [OG_IMAGE],
+  },
+  twitter: { card: 'summary_large_image', title: HOME_TITLE, description: HOME_DESCRIPTION, images: [OG_IMAGE.url] },
 };
 
 // Compliance example passport photos — one person per card, sliced from the
 // 3-up reference image (male · female · male). `position` picks the panel:
 // '0%' = left, '50%' = center (female), '100%' = right.
-const COMPLIANT_EXAMPLES_IMAGE = '/images/backgrounds/background_4.png';
+// 1600px WebP derivative of background_4.png (52 KB vs 1.5 MB).
+const COMPLIANT_EXAMPLES_IMAGE = '/images/optimized/compliant-examples.webp';
 
 function PassportPhotoExample({ position, label, size }: { position: string; label: string; size: string }) {
   return (
@@ -35,7 +53,7 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
           }}
         />
         {/* Compliant badge */}
-        <div className="absolute top-3 right-3 inline-flex items-center gap-1 bg-green-500 text-white text-[11px] font-bold pl-1.5 pr-2.5 py-1 rounded-full shadow-lg shadow-green-500/30">
+        <div className="absolute top-3 right-3 inline-flex items-center gap-1 bg-green-700 text-white text-[11px] font-bold pl-1.5 pr-2.5 py-1 rounded-full shadow-lg shadow-green-500/30">
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
           Compliant
         </div>
@@ -45,7 +63,7 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
       <div className="p-5">
         <div className="flex items-center justify-between">
           <p className="text-base font-bold text-gray-900">{label}</p>
-          <span className="text-xs font-medium text-gray-400">{size}</span>
+          <span className="text-xs font-medium text-gray-500">{size}</span>
         </div>
         <div className="mt-4 h-px bg-gray-100" />
         <ul className="mt-4 space-y-2.5">
@@ -114,6 +132,8 @@ export default function HomePage() {
       '@type': 'Product',
       name: 'Express Passport Photo — Digital Download',
       description: 'ICAO-compliant passport photo, instant digital download.',
+      image: 'https://expresspassportphoto.com/og-image.png',
+      brand: { '@type': 'Brand', name: 'Express Passport Photo' },
       offers: {
         '@type': 'Offer',
         price: '0.99',
@@ -142,7 +162,7 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-              Government-accepted<br className="hidden sm:block" /> passport photos<br className="hidden sm:block" />
+              Government-accepted<br className="hidden sm:block" /> passport photos<br className="hidden sm:block" />{' '}
               <span className="text-brand-200">in 60 seconds</span>
             </h1>
             <p className="text-brand-100 text-lg mb-8 max-w-lg">
@@ -221,7 +241,7 @@ export default function HomePage() {
                   <Flag country={country} className="h-9 w-14" />
                 </div>
                 <p className="font-semibold text-sm sm:text-base group-hover:text-brand-600 transition-colors leading-snug">{name}</p>
-                <p className="text-xs text-gray-400 mt-1">{size} · White bg</p>
+                <p className="text-xs text-gray-500 mt-1">{size} · White bg</p>
                 <div className="mt-3 text-xs text-brand-600 font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                   Get started →
                 </div>
@@ -271,11 +291,11 @@ export default function HomePage() {
             { icon: '⚡', title: 'Instant Download', desc: 'Get your print-ready files in under 60 seconds — any time, any day.' },
             { icon: '🏪', title: 'CVS/Walgreens Pickup', desc: 'Prefer physical prints? Pick up from 8,000+ locations near you.' },
             { icon: '🛡️', title: 'Money-Back Guarantee', desc: 'Government rejects it for compliance? We refund 100%, no questions.' },
-            { icon: '👤', title: 'No Account Needed', desc: 'Just upload, pay, and download. Nothing to sign up for.' },
+            { icon: '👤', title: 'No Account Needed', desc: 'Just upload, pay, and download. Nothing to sign up for. It\'s easy.' },
             { icon: '🔒', title: 'Photos Deleted in 48hrs', desc: 'Your images are automatically removed after your order is fulfilled.' },
           ].map(({ icon, title, desc }) => (
             <div key={title} className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="text-3xl mb-3">{icon}</div>
+              <div className="text-3xl mb-3" aria-hidden="true">{icon}</div>
               <h3 className="font-semibold text-gray-900 mb-1">{title}</h3>
               <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
             </div>
@@ -323,11 +343,11 @@ export default function HomePage() {
                 <table className="w-full border-separate border-spacing-0 min-w-[640px]">
                   <thead>
                     <tr>
-                      <th className="text-left align-bottom p-5 font-semibold text-gray-400 text-sm w-1/4">Feature</th>
+                      <th className="text-left align-bottom p-5 font-semibold text-gray-500 text-sm w-1/4">Feature</th>
                       {/* Featured column header — lifts above the table */}
                       <th className="w-1/4 p-0 align-bottom">
                         <div className="relative bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-t-2xl px-4 pt-6 pb-5 shadow-xl shadow-brand-600/20">
-                          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-green-500 text-white text-[10px] font-bold uppercase tracking-wide px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+                          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-green-700 text-white text-[10px] font-bold uppercase tracking-wide px-3 py-1 rounded-full shadow-md whitespace-nowrap">
                             Best value
                           </span>
                           <div className="font-extrabold text-base leading-tight">Express<br />Passport Photo</div>
@@ -371,9 +391,9 @@ export default function HomePage() {
         <p className="text-center text-gray-500 text-sm mb-10">No subscriptions. No surprises. No account required.</p>
         <div className="grid sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
           <div className="border border-gray-200 rounded-2xl p-7 flex flex-col">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Digital Download</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Digital Download</p>
             <p className="text-5xl font-extrabold mb-1">$0.99</p>
-            <p className="text-gray-400 text-sm mb-5">High-res JPEG + print-ready 4×6 PDF</p>
+            <p className="text-gray-500 text-sm mb-5">High-res JPEG + print-ready 4×6 PDF</p>
             <ul className="space-y-2 text-sm text-gray-600 mb-7 flex-1">
               {['Instant email delivery', 'Print at any pharmacy or lab', 'Unlimited reprints'].map((f) => (
                 <li key={f} className="flex items-center gap-2">
@@ -391,9 +411,9 @@ export default function HomePage() {
             <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-600 text-white text-xs font-bold px-4 py-1 rounded-full whitespace-nowrap">
               MOST POPULAR
             </span>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Printed &amp; Ready</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Printed &amp; Ready</p>
             <p className="text-5xl font-extrabold mb-1">$0.99</p>
-            <p className="text-gray-400 text-sm mb-5">6 pics ready at CVS or Walgreens</p>
+            <p className="text-gray-500 text-sm mb-5">6 pics ready at CVS or Walgreens</p>
             <ul className="space-y-2 text-sm text-gray-600 mb-7 flex-1">
               {['Ready for pickup in ~3 hours', 'Professional photo paper', 'Digital copy included'].map((f) => (
                 <li key={f} className="flex items-center gap-2">
@@ -410,10 +430,10 @@ export default function HomePage() {
 
         {/* Guarantee badge */}
         <div className="flex items-center justify-center gap-3 mt-8 p-4 bg-green-50 border border-green-100 rounded-2xl max-w-sm mx-auto">
-          <div className="text-3xl">🛡️</div>
+          <div className="text-3xl" aria-hidden="true">🛡️</div>
           <div>
             <p className="font-semibold text-green-800 text-sm">100% Money-Back Guarantee</p>
-            <p className="text-green-600 text-xs mt-0.5">Rejected by the government? Full refund, no questions asked.</p>
+            <p className="text-green-700 text-xs mt-0.5">Rejected by the government? Full refund, no questions asked.</p>
           </div>
         </div>
       </section>
@@ -427,7 +447,7 @@ export default function HomePage() {
               <details key={q} className="group bg-white border border-gray-200 rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between px-5 py-4 cursor-pointer font-medium text-gray-900 hover:bg-gray-50 list-none">
                   <span>{q}</span>
-                  <span className="ml-4 text-gray-400 group-open:rotate-180 transition-transform shrink-0">▾</span>
+                  <span className="ml-4 text-gray-500 group-open:rotate-180 transition-transform shrink-0" aria-hidden="true">▾</span>
                 </summary>
                 <p className="px-5 pb-5 text-sm text-gray-600 leading-relaxed">{a}</p>
               </details>

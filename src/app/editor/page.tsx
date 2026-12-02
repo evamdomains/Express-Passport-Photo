@@ -3,7 +3,9 @@ import PhotoReview from '@/components/PhotoReview';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Review Your Photo' };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: 'Review Your Photo' };
 
 export default function EditorPage() {
   return (

@@ -4,6 +4,7 @@ import CheckoutForm from '@/components/CheckoutForm';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Secure Checkout',
   description: 'Complete your passport photo order — instant AI delivery or expert human review.',
 };
