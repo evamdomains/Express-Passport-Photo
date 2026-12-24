@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isAdminRequest } from '@/lib/admin-auth';
 import { sendPickupReadyEmail } from '@/lib/resend';
 import { sendErrorAlert } from '@/lib/alert';
 import { DOCUMENT_SPECS } from '@/constants/document-specs';
@@ -9,6 +10,10 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!isAdminRequest(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const { id: orderId } = await params;
   const { pickupTime } = (await req.json()) as { pickupTime: string };
 
