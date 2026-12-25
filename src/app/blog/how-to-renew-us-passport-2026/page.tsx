@@ -4,7 +4,7 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/how-to-renew-us-passport-2026';
 
 export const metadata: Metadata = {
-  title: 'How to Renew a US Passport in 2026 (Step-by-Step Guide)',
+  title: { absolute: 'How to Renew a US Passport in 2026 (Step-by-Step Guide)' },
   description: 'Complete guide to renewing your US passport in 2026. Processing times, fees, required documents, photos, and whether to use routine or expedited renewal.',
   alternates: { canonical: CANONICAL },
   openGraph: {
@@ -26,7 +26,7 @@ const FAQ = [
   { q: 'How long does passport renewal take in 2026?', a: 'Routine passport renewal takes 6–8 weeks in 2026. Expedited renewal takes 2–3 weeks. If you are traveling within 14 days, you can request an urgent appointment at a passport agency. These times can change — check travel.state.gov for current processing times before applying.' },
   { q: 'How much does it cost to renew a US passport in 2026?', a: 'Routine passport renewal costs $130 for the book. Expedited service adds $60, making it $190. An 8-week passport card renewal costs $30 (routine) or $90 (expedited). These are government fees — any postal or agency service fees are separate.' },
   { q: 'Can I renew my passport by mail in 2026?', a: 'Yes, if your passport is less than 15 years old, was issued after your 16th birthday, is not damaged, and was issued in your current legal name (or you have legal documentation of a name change). If any of these conditions are not met, you must apply in person.' },
-  { q: 'Do I need a new photo to renew my passport?', a: 'Yes. Every passport renewal requires a new 2×2 inch photo taken within the last 6 months. The photo must meet all US State Department requirements: white background, neutral expression, no glasses, eyes open. An AI service like Express Passport Photo produces a compliant photo in 30 seconds for $0.99.' },
+  { q: 'Do I need a new photo to renew my passport?', a: 'Yes. Every passport renewal requires a new 2×2 inch photo taken within the last 6 months. The photo must meet all US State Department requirements: white background, neutral expression, no glasses, eyes open. Express Passport Photo can help with the background and the size, free during its beta, but please check the photo yourself before you use it.' },
   { q: 'How early should I renew my passport?', a: 'Renew at least 9 months before your passport expires. Many countries require your passport to be valid for 6 months beyond your travel dates. If your passport expires in the next 9 months, start the renewal process now.' },
   { q: 'What if I need my passport renewed urgently?', a: 'If you are traveling within 3 weeks, call 1-877-487-2778 to request an urgent appointment at a regional passport agency. You must bring proof of travel (flight booking, hotel reservation) dated within 3 weeks. Bring all documents and a compliant photo ready to submit.' },
 ];
@@ -39,7 +39,7 @@ const jsonLd = {
       headline: 'How to Renew a US Passport in 2026 (Step-by-Step Guide)',
       description: 'Complete guide to renewing your US passport in 2026. Processing times, fees, required documents, and photos.',
       datePublished: '2026-09-16',
-      dateModified: '2026-09-16',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -195,7 +195,7 @@ export default function PassportRenewalPage() {
               <div className="blog-stat"><div className="blog-stat-val">6–8 wks</div><div className="blog-stat-label">Routine processing</div></div>
               <div className="blog-stat"><div className="blog-stat-val">2–3 wks</div><div className="blog-stat-label">Expedited processing</div></div>
               <div className="blog-stat"><div className="blog-stat-val">$130</div><div className="blog-stat-label">Routine fee</div></div>
-              <div className="blog-stat"><div className="blog-stat-val accent">$0.99</div><div className="blog-stat-label">Photo via AI</div></div>
+              <div className="blog-stat"><div className="blog-stat-val accent">Free</div><div className="blog-stat-label">Our photo tool (beta)</div></div>
             </div>
           </div>
         </div>
@@ -292,7 +292,7 @@ export default function PassportRenewalPage() {
                     { s: 'Passport Book (adult)', f: '$130', e: '+$60', t: '$190 expedited' },
                     { s: 'Passport Card (adult)', f: '$30', e: '+$60', t: '$90 expedited' },
                     { s: 'Book + Card together', f: '$160', e: '+$60', t: '$220 expedited' },
-                    { s: 'Passport Photo (AI)', f: '$0.99', e: '—', t: '$0.99' },
+                    { s: 'Passport Photo (our beta tool)', f: '—', e: '—', t: 'Free' },
                   ].map((row) => (
                     <tr key={row.s}>
                       <td style={{fontWeight:600,color:'#1B3A6B'}}>{row.s}</td>
@@ -332,8 +332,8 @@ export default function PassportRenewalPage() {
               ))}
             </div>
             <div className="callout success">
-              <div className="callout-label">Fastest option</div>
-              <p><strong>Express Passport Photo</strong> produces a government-compliant 2×2 photo in 30 seconds for $0.99 — with automatic background removal, head size check, and a 100% acceptance guarantee. Download the digital file, then print at CVS or Walgreens for $1–3.</p>
+              <div className="callout-label">Free option</div>
+              <p><strong>Express Passport Photo</strong> is free during its beta. It replaces the background with white, sizes the photo to 2×2 inches and runs automatic checks. Compare the result with the list above, then print it at exactly 2×2 inches at CVS or Walgreens for $1–3. The State Department asks you not to change your photo with software, filters or AI, so read its photo rules first.</p>
             </div>
           </div>
 
@@ -429,7 +429,7 @@ export default function PassportRenewalPage() {
                 { title: 'Call 1-877-487-2778', body: 'This is the National Passport Information Center. They can check appointment availability at your nearest regional passport agency. Lines are open Monday–Friday, 8am–10pm ET.' },
                 { title: 'Book your appointment online', body: 'Go to travel.state.gov → "Schedule Appointment." Appointments fill up fast — call and book online at the same time if possible.' },
                 { title: 'Gather your documents before the appointment', body: 'Bring: DS-82 (completed), your current passport, one compliant 2×2 photo, payment for all fees, and proof of travel (flight or hotel booking showing departure within 3 weeks).' },
-                { title: 'Get your photo before your appointment', body: 'Do not show up without a photo — agencies do not always have photo services on-site. Get your compliant photo from Express Passport Photo ($0.99) and print it before you go.' },
+                { title: 'Get your photo before your appointment', body: 'Do not show up without a photo — agencies do not always have photo services on-site. Have one taken at a store, or make your own and print it at exactly 2×2 inches. Check it against the official requirements before you go.' },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -484,14 +484,14 @@ export default function PassportRenewalPage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. We help travelers get government-compliant passport photos in 30 seconds for $0.99 — with a 100% acceptance guarantee.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool adds a white background, sizes your photo to the official dimensions and runs automatic checks. It is in free beta.</div>
           </div>
 
           <div className="blog-cta">
-            <h2>Get your renewal photo in 30 seconds</h2>
-            <p>Upload a selfie. AI removes the background, checks compliance, and delivers a print-ready 2×2 photo. $0.99 with a money-back guarantee.</p>
+            <h2>Make your renewal photo for free</h2>
+            <p>Upload a photo. We add a white background, size it to 2×2 inches and run automatic checks. Free during our beta — please check it before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get my passport photo — $0.99
+              Get my passport photo — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

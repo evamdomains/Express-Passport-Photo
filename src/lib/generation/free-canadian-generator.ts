@@ -1,21 +1,25 @@
 import { DOCUMENT_SPECS } from '@/constants/document-specs';
 import { getBiometricConfig } from '@/lib/face/biometric-config';
-import { computeCrop } from '@/lib/face/PassportComplianceEngine';
 import { buildGateChecks, type GateExtras } from '@/lib/face/compliance-gate';
+import { analyzeExposure } from '@/lib/exposure-analysis';
+import { analyzeClarity } from '@/lib/clarity-analysis';
+import { takeDailyPhoto } from '@/lib/beta/daily-limit';
 import { removeBackground } from '@/lib/photoroom';
-import { composePassportPhoto, measureCrownYNorm } from '@/lib/sharp-utils';
-import { isFreeCanadianDocument, DEBUG_FREE_CANADIAN } from '@/config/features';
-import type { BiometricData, CropRect } from '@/types/biometric';
-import type { DocumentSpec } from '@/types/document';
+import { finishPassportPhoto } from '@/lib/photo-finish';
+import { measurementsFitPhoto } from '@/lib/generation/measurements';
+import { FEATURES, freeFlowBlockingChecks, isFreeCanadianDocument, DEBUG_FREE_CANADIAN } from '@/config/features';
+import type { BiometricData } from '@/types/biometric';
 
 /**
- * FREE CANADIAN GENERATOR — fully ISOLATED from the premium pipeline.
+ * FREE FLOW GENERATOR — fully ISOLATED from the premium pipeline. It started with
+ * the Canadian documents; the free beta uses it for all five document types.
  *
  * The premium generation lives in /api/process-photo (orders, Supabase storage,
  * watermark/preview, tiled print sheet, PDF, Stripe, email). This module does NONE
  * of that. It reuses ONLY the shared primitives — the compliance gate, the
- * PhotoRoom client, and the sharp compositor — to turn an uploaded photo into a
- * single passport JPEG that is returned directly to the browser for download.
+ * exposure and clarity analyzers and the PhotoRoom client — and the photo finisher, to turn an
+ * uploaded photo into a single passport JPEG that is returned directly to the
+ * browser for download.
  *
  * Deliberately absent here (and NOT imported): Stripe, Supabase storage, order
  * creation, signed URLs, email/Resend, watermark, preview, tiled sheet, PDF.
@@ -26,91 +30,90 @@ export interface FreeCanadianInput {
   documentTypeId: string;
   biometric?: BiometricData;
   extras?: GateExtras;
+  /** Request headers, which tell visitors apart for the daily allowance. */
+  headers: Headers;
 }
 
 export type FreeCanadianResult =
   | { ok: true; jpeg: Buffer }
-  | { ok: false; errors: string[] };
+  /** `rejected`: this photo can't be used. `limited`: no free photos left today. */
+  | { ok: false; outcome: 'rejected' | 'limited'; errors: string[] };
+
+const NOT_MEASURED =
+  "We couldn't measure the face in this photo, so the head size would be wrong. Please reload the page and try again, or use a different browser.";
+const LIGHT_NOT_MEASURED = "We couldn't check the light on your face in this photo. Please try another photo.";
+const FACE_NOT_READ = "We couldn't check whether the face is clear in this photo. Please try another photo.";
 
 /**
- * Generate the single passport JPEG (no tiling / PDF / storage). Same face-scaling
- * quality as the premium `processed.jpg`: PhotoRoom cut-out → true-crown refine →
- * target-ratio crop → composite on white. Reuses the shared helpers; no duplication.
- */
-export async function generateFreeCanadianPhoto(
-  imageBuffer: Buffer,
-  spec: DocumentSpec,
-  biometric?: BiometricData,
-): Promise<Buffer> {
-  const cfg = getBiometricConfig(spec);
-  const transparentPng = await removeBackground(imageBuffer);
-
-  let crop: CropRect | undefined;
-  if (biometric?.faceDetected) {
-    const crownYNorm = await measureCrownYNorm(transparentPng);
-    let refined = biometric;
-    if (crownYNorm != null && biometric.imageHeight > 0) {
-      const chinYNorm = biometric.chinY / biometric.imageHeight;
-      const trueFaceHeightNorm = Math.max(0.05, chinYNorm - crownYNorm);
-      refined = { ...biometric, faceHeightNorm: trueFaceHeightNorm, faceRatio: trueFaceHeightNorm };
-    }
-    crop = computeCrop(refined, spec, cfg);
-  }
-
-  return composePassportPhoto(transparentPng, spec, crop);
-}
-
-/**
- * Full free-flow pipeline: COMPLIANCE GATE → (PASS) → PhotoRoom + generate → JPEG.
- * On a gate failure it returns the errors and NEVER calls PhotoRoom. This is the
- * testable core the API route delegates to.
+ * Full free-flow pipeline, cheapest checks first so that a photo we can't use
+ * costs nothing: gate → do the measurements fit this photo → light and focus on the
+ * real pixels → daily allowance → PhotoRoom → finished JPEG. This is the testable
+ * core the API route delegates to.
  */
 export async function runFreeCanadianPipeline(input: FreeCanadianInput): Promise<FreeCanadianResult> {
-  const { imageBuffer, documentTypeId, biometric, extras } = input;
+  const { imageBuffer, documentTypeId, biometric, extras, headers } = input;
 
-  // This pipeline is Canadian-only + flag-gated. Anything else is a routing bug.
+  const stop = (outcome: 'rejected' | 'limited', errors: string[]): FreeCanadianResult => {
+    logFree(documentTypeId, { outcome, reason: errors[0], photoRoomUsed: false });
+    return { ok: false, outcome, errors };
+  };
+
+  // This pipeline is flag-gated. Anything else is a routing bug.
   if (!isFreeCanadianDocument(documentTypeId)) {
-    return { ok: false, errors: ['This document does not use the free Canadian flow.'] };
+    return stop('rejected', ['This document does not use the free flow.']);
   }
   const spec = DOCUMENT_SPECS[documentTypeId as keyof typeof DOCUMENT_SPECS];
-  if (!spec) return { ok: false, errors: ['Invalid document type'] };
 
-  // ── COMPLIANCE (reuse the exact same gate as premium Stage-1) ──
+  if (FEATURES.FREE_BETA && !biometric) return stop('rejected', [NOT_MEASURED]);
+
+  // ── GATE — the same checks, with the same blocking list, as the browser ──
   if (biometric) {
-    const gate = buildGateChecks(biometric, spec, extras);
+    const gate = buildGateChecks(biometric, spec, extras, freeFlowBlockingChecks());
     if (!gate.passed) {
-      const errors = gate.checks.filter((c) => c.status === 'FAIL').map((c) => c.message);
-      logFree(documentTypeId, { compliance: 'FAILED', reason: errors[0] });
-      return { ok: false, errors };
+      return stop('rejected', gate.checks.filter((c) => c.status === 'FAIL').map((c) => c.message));
     }
   }
 
-  // ── GENERATE (PhotoRoom + compose) — reached only on a compliance PASS ──
-  const jpeg = await generateFreeCanadianPhoto(imageBuffer, spec, biometric);
-  logFree(documentTypeId, { compliance: 'PASS' });
-  return { ok: true, jpeg };
+  if (FEATURES.FREE_BETA && biometric) {
+    if (!(await measurementsFitPhoto(imageBuffer, biometric))) return stop('rejected', [NOT_MEASURED]);
+
+    // ── LIGHT AND FOCUS — measured here from the real pixels. The gate lets a photo
+    // through when the browser sent no measurement, so these are the checks that count.
+    const light = await analyzeExposure(imageBuffer, biometric, biometric.imageWidth, biometric.imageHeight);
+    if (light.status === 'FAIL') return stop('rejected', [light.reason]);
+    if (light.brightnessScore == null) return stop('rejected', [LIGHT_NOT_MEASURED]);
+    const clear = await analyzeClarity(imageBuffer, biometric, !!getBiometricConfig(spec).infant);
+    if (clear.problem) return stop('rejected', [clear.problem]);
+    if (!clear.measured) return stop('rejected', [FACE_NOT_READ]);
+
+    // ── DAILY ALLOWANCE — last, so only photos that go to PhotoRoom use it up ──
+    const allowance = await takeDailyPhoto(headers);
+    if (!allowance.allowed) return stop('limited', [allowance.message]);
+  }
+
+  // ── GENERATE — background removal, then the finished photo ──
+  const cutout = await removeBackground(imageBuffer);
+  const finished = await finishPassportPhoto({
+    original: imageBuffer,
+    cutout,
+    spec,
+    cfg: getBiometricConfig(spec),
+    biometric,
+  });
+
+  logFree(documentTypeId, {
+    outcome: finished.ok ? 'ready' : 'rejected',
+    reason: finished.ok ? undefined : finished.errors[0],
+    photoRoomUsed: true,
+  });
+  return finished.ok ? finished : { ok: false, outcome: 'rejected', errors: finished.errors };
 }
 
-/** Debug block for the free Canadian flow (mirrors the premium per-request logging). */
-function logFree(documentTypeId: string, o: { compliance: 'PASS' | 'FAILED'; reason?: string }): void {
+/** One line per photo. Never the photo itself or anything about the visitor. */
+function logFree(
+  documentTypeId: string,
+  o: { outcome: 'ready' | 'rejected' | 'limited'; reason?: string; photoRoomUsed: boolean },
+): void {
   if (!DEBUG_FREE_CANADIAN) return;
-  const passed = o.compliance === 'PASS';
-  console.log(
-    [
-      '==============================',
-      'FREE CANADIAN FLOW',
-      `Document:   ${documentTypeId}`,
-      `Compliance: ${o.compliance}`,
-      ...(passed
-        ? [
-            'PhotoRoom:  CALLED',
-            'Checkout:   SKIPPED',
-            'Storage:    SKIPPED',
-            'Email:      SKIPPED',
-            'Download:   READY',
-          ]
-        : [`Reason:     ${o.reason ?? 'compliance failed'}`, 'PhotoRoom:  NOT CALLED']),
-      '==============================',
-    ].join('\n'),
-  );
+  console.log('[free-process-photo]', { documentTypeId, ...o });
 }

@@ -5,19 +5,19 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
   title: 'Contact Us',
   description:
-    'Get in touch with the Express Passport Photo team. Ask about compliance, difficult photos, or baby passport help — a real expert will reply to you.',
+    'Contact the Express Passport Photo team. Ask about your photo, the requirements, our free beta or baby passport photos, and we will reply by email.',
 };
 
 const HIGHLIGHTS = [
   {
     icon: '🧑‍💼',
-    title: 'Talk to a real expert',
-    desc: 'Your message goes straight to a passport photo specialist — not a bot.',
+    title: 'Talk to a real person',
+    desc: 'Your message goes straight to our team — not a bot.',
   },
   {
     icon: '⏱️',
     title: 'Fast response',
-    desc: 'We aim to reply to every enquiry quickly, by email or live chat.',
+    desc: 'We aim to reply to every enquiry quickly, by email.',
   },
   {
     icon: '👶',
@@ -39,8 +39,8 @@ export default function ContactPage() {
               We&apos;re here to <span className="text-brand-600">help</span>
             </h1>
             <p className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-gray-600 leading-relaxed">
-              Have a question about your photo, compliance, or an order? Fill out the form and one of our experts will get
-              back to you.
+              Have a question about your photo, the requirements, or an earlier order? Fill out the form and our team will
+              get back to you.
             </p>
           </div>
 

@@ -5,6 +5,7 @@ import TrustBar from '@/components/TrustBar';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import MainNav from '@/components/MainNav';
 import DeferredHubSpot from '@/components/DeferredHubSpot';
+import { FEATURES } from '@/config/features';
 import { OG_IMAGE, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
@@ -19,7 +20,7 @@ const LOGO_H = 112;
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 const DEFAULT_DESCRIPTION =
-  'ICAO-compliant passport photos in 60 seconds. AI removes the background and checks compliance. Digital download $0.99. CVS/Walgreens pickup $0.99. Money-back guarantee.';
+  'Passport photos online, free during our beta. We add a white background, size your photo to the official dimensions and run automatic checks.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
 // indexable page now declares its own canonical.
 export const metadata: Metadata = {
   title: {
-    default: 'Passport Photo Online — $0.99 | Express Passport Photo',
+    default: 'Free Passport Photo Online | Express Passport Photo',
     template: '%s | Express Passport Photo',
   },
   description: DEFAULT_DESCRIPTION,
@@ -89,9 +90,9 @@ const ORGANIZATION_SCHEMA = {
         postalCode: '30022',
         addressCountry: 'US',
       },
-      priceRange: '$',
+      priceRange: 'Free',
       description:
-        'AI-powered passport photo service. Get a government-compliant passport photo in 60 seconds. Digital download or CVS/Walgreens pickup. Money-back guarantee.',
+        'Online passport photo service, free during our beta. We add a white background, size your photo to the official dimensions and run automatic checks. Digital JPEG download.',
       sameAs: [
         'https://www.instagram.com/expresspassportphoto/',
         'https://www.facebook.com/profile.php?id=61590395594175',
@@ -150,17 +151,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   />
                 </a>
                 <p className="text-sm text-gray-500 mt-4 leading-relaxed max-w-xs">
-                  Professional, government-compliant passport &amp; ID photos in 30 seconds — AI background removal and
-                  automatic compliance checking, from any selfie.
+                  Passport, visa and PR card photos from your phone, free during our beta. White background, official
+                  sizes and automatic checks.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-medium px-2.5 py-1.5 rounded-lg">
                     <svg className="w-3.5 h-3.5 text-brand-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd"/></svg>
-                    Photos deleted in 48h
+                    {FEATURES.FREE_BETA ? 'Photos not stored' : 'Photos deleted in 48h'}
                   </span>
                   <span className="inline-flex items-center gap-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-medium px-2.5 py-1.5 rounded-lg">
                     <svg className="w-3.5 h-3.5 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                    Money-back guarantee
+                    Free during the beta
                   </span>
                 </div>
 
@@ -241,7 +242,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   href="/upload"
                   className="inline-flex items-center gap-2 bg-brand-600 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-sm hover:bg-brand-700 transition-colors mt-5"
                 >
-                  From $0.99
+                  Get My Free Photo
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
                 </a>
               </div>

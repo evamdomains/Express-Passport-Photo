@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evaluateImageQuality } from '@/lib/face/image-quality';
+import { evaluateExposure, evaluateImageQuality } from '@/lib/face/image-quality';
 import { QUALITY } from '@/lib/face/quality-config';
 import type { ImageQualityMetrics } from '@/types/biometric';
 
@@ -52,5 +52,71 @@ describe('image-quality evaluator — quality must hold independently of landmar
   it('unknown metrics (canvas could not sample) PASS — never fabricate a failure', () => {
     expect(evaluateImageQuality(undefined).sharpness.status).toBe('PASS');
     expect(evaluateImageQuality(m({ measured: false })).faceQuality.status).toBe('PASS');
+  });
+});
+
+describe('exposure verdict', () => {
+  const light = (over: Partial<ImageQualityMetrics>) =>
+    evaluateExposure(m({ meanBrightness: 150, overExposureScore: 0, shadowScore: 0.03, lightingBalanceScore: 0, eyeLight: 0, sceneLight: 0, ...over }));
+
+  it('compares the two sides relative to how bright the face is', () => {
+    // 30 levels apart is nothing on a bright face and a clear shadow on a darker one.
+    expect(light({ meanBrightness: 190, lightingBalanceScore: 30 }).status).toBe('PASS');
+    expect(light({ meanBrightness: 150, lightingBalanceScore: 30 }).status).toBe('WARNING');
+    expect(light({ meanBrightness: 100, lightingBalanceScore: 30 }).status).toBe('FAIL');
+  });
+
+  it('says nothing about the side light measured on evenly lit babies', () => {
+    for (const share of [0.147, 0.148, 0.164, 0.167, 0.175]) {
+      expect(light({ meanBrightness: 160, lightingBalanceScore: 160 * share }).status, `${share}`).toBe('PASS');
+    }
+  });
+
+  const PROBLEMS = {
+    dark: { fail: { meanBrightness: 60, eyeLight: -3, sceneLight: -3 }, warn: { meanBrightness: 80, eyeLight: -1.9, sceneLight: -1.9 } },
+    bright: { fail: { overExposureScore: 0.35 }, warn: { overExposureScore: 0.2 } },
+    'one-sided': { fail: { lightingBalanceScore: 60 }, warn: { lightingBalanceScore: 30 } },
+    shadowy: { fail: { shadowScore: 0.5 }, warn: { shadowScore: 0.13 } },
+  };
+  it.each(Object.entries(PROBLEMS))('%s: a rejection says what to do, a warning on an accepted photo only advises', (_name, { fail, warn }) => {
+    const rejected = light(fail), warned = light(warn);
+    expect(rejected.status).toBe('FAIL');
+    expect(rejected.message).toMatch(/take the photo again/);
+    expect(warned.status).toBe('WARNING');
+    expect(warned.message).toMatch(/gives a safer photo/);
+    expect(warned.message).not.toMatch(/again|too (dark|bright)|in shadow/);
+  });
+
+  it('names the problem that rejects the photo, not a lesser one', () => {
+    const r = light({ ...PROBLEMS.dark.warn, lightingBalanceScore: 40 });
+    expect(r.status).toBe('FAIL');
+    expect(r.message).toMatch(/one side/i);
+  });
+
+  it('no single clue calls a photo too dark', () => {
+    expect(light({ meanBrightness: 40 }).status).toBe('PASS'); // very dark skin
+    expect(light({ meanBrightness: 40, sceneLight: -4 }).status).toBe('PASS'); // and a black wall
+    expect(light({ meanBrightness: 120, eyeLight: -3 }).status).toBe('PASS'); // eyes shaded by a frown
+    expect(light({ meanBrightness: 40, eyeLight: undefined, sceneLight: -4 }).status).toBe('PASS'); // eyes shut
+    expect(light({ meanBrightness: 25, eyeLight: undefined, sceneLight: -4 }).status).toBe('FAIL');
+  });
+
+  it('fair skin may shine as long as the eyes are not too bright', () => {
+    const shiny = { meanBrightness: 222, overExposureScore: 0.16 };
+    expect(light(shiny).status).toBe('PASS');
+    expect(light({ ...shiny, eyeLight: 1.5 }).status).toBe('FAIL');
+    expect(light({ ...shiny, eyeLight: undefined }).status).toBe('FAIL');
+  });
+
+  it('numbers from an older page, without eyes and scene, are judged by the face', () => {
+    const old = (over: Partial<ImageQualityMetrics>) => light({ eyeLight: undefined, sceneLight: undefined, ...over });
+    expect(old({}).status).toBe('PASS');
+    expect(old({ meanBrightness: 50 }).message).toMatch(/too dark/);
+    expect(old({ meanBrightness: 230 }).message).toMatch(/too bright/);
+  });
+
+  it('nothing measured → PASS', () => {
+    expect(evaluateExposure(undefined).status).toBe('PASS');
+    expect(evaluateExposure(m({ measured: false, meanBrightness: 20 })).status).toBe('PASS');
   });
 });

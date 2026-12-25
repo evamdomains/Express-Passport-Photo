@@ -41,4 +41,14 @@ describe('blur analysis (face region only)', () => {
     expect(r.status).toBe('PASS');
     expect(r.blurScore).toBeNull();
   });
+
+  it('looks at the face of a phone photo stored sideways (EXIF), not at the background', async () => {
+    // Sharp texture on the left of the upright picture, where the face is; the rest is flat.
+    const upright = await sharp({ create: { width: W * 2, height: H, channels: 3, background: '#808080' } })
+      .composite([{ input: await checker(), left: 0, top: 0 }]).png().toBuffer();
+    const face = bio({ imageWidth: W * 2, faceCenterXNorm: 0.25 });
+    const stored = await sharp(upright).rotate(270).jpeg({ quality: 100 }).withMetadata({ orientation: 6 }).toBuffer();
+    const r = await analyzeBlur(stored, face, W * 2, H);
+    expect(r.status).toBe('PASS');
+  });
 });

@@ -1,6 +1,7 @@
 import { sendErrorAlert } from './alert';
 
-const PHOTOROOM_API = 'https://sdk.photoroom.com/v1/segment';
+// PHOTOROOM_API_URL is only set by `npm run local`, which segments on this machine.
+const PHOTOROOM_API = process.env.PHOTOROOM_API_URL || 'https://sdk.photoroom.com/v1/segment';
 
 export async function removeBackground(imageBuffer: Buffer): Promise<Buffer> {
   const formData = new FormData();

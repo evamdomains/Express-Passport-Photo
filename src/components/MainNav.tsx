@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { FEATURES } from '@/config/features';
 
 const LINKS = [
   { href: '/blog', label: 'Blog', visibility: 'hidden sm:block' },
@@ -22,7 +23,8 @@ const DOCUMENT_ITEMS: DropdownItem[] = [
 const ABOUT_ITEMS: DropdownItem[] = [
   { href: '/about', label: 'About Us', desc: 'Who we are & what we do' },
   { href: '/ai-instant-photo', label: 'AI Instant Photo', desc: 'Three steps, under 5 minutes' },
-  { href: '/human-review', label: 'Human Review', desc: 'How expert review works' },
+  // Human review is not part of the free beta.
+  ...(FEATURES.FREE_BETA ? [] : [{ href: '/human-review', label: 'Human Review', desc: 'How expert review works' }]),
   { href: '/contact', label: 'Contact Us', desc: 'Get in touch with our team' },
 ];
 
@@ -146,7 +148,8 @@ export default function MainNav() {
 
       <NavDropdown label="About" items={ABOUT_ITEMS} align="right" />
 
-      <NavStatusLookup />
+      {/* The beta has no orders, so there is no status to look up. */}
+      {!FEATURES.FREE_BETA && <NavStatusLookup />}
     </nav>
   );
 }

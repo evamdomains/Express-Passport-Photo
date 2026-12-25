@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import type { BetaEventType } from './beta/events';
 import { createReviewToken } from './review-token';
 
 let _resend: Resend | null = null;
@@ -537,4 +538,65 @@ export async function sendReviewSubmittedEmail({
       </div>
     `,
   });
+}
+
+// ── Free beta ──────────────────────────────────────────────────────────────
+
+const BETA_RESULTS: Record<Exclude<BetaEventType, 'uploaded'>, string> = {
+  downloaded: 'Downloaded',
+  rejected: 'Rejected by the photo check',
+  failed: 'Failed',
+  abandoned: 'Left before finishing',
+};
+
+/**
+ * Tells the team how one outside visitor's free photo turned out. Never includes
+ * the photo, and nothing about the visitor is known. Throws if it can't be sent.
+ */
+export async function sendBetaUploadEmail({
+  documentTypeName,
+  result,
+  reason,
+  at,
+}: {
+  documentTypeName: string;
+  result: Exclude<BetaEventType, 'uploaded'>;
+  /** Why it was rejected or failed, if known. */
+  reason?: string;
+  at: Date;
+}) {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) {
+    console.warn('[resend] ADMIN_EMAIL not set — skipping free beta notification');
+    return;
+  }
+
+  const resultLabel = BETA_RESULTS[result];
+  const time = at.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'long', timeZone: 'UTC' });
+
+  const { error } = await getResend().emails.send({
+    from: FROM,
+    to: adminEmail,
+    subject: `Free photo: ${resultLabel} — ${documentTypeName}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:32px">
+        <h1 style="color:#1A3A5C;margin-bottom:8px">Someone used the free photo tool</h1>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
+          <tr><td style="padding:6px 0;color:#6b7280;width:140px">Result</td><td style="color:#111827;font-weight:600">${escapeHtml(resultLabel)}</td></tr>
+          ${reason ? `<tr><td style="padding:6px 0;color:#6b7280;vertical-align:top">Reason</td><td style="color:#111827">${escapeHtml(reason)}</td></tr>` : ''}
+          <tr><td style="padding:6px 0;color:#6b7280">Document</td><td style="color:#111827">${escapeHtml(documentTypeName)}</td></tr>
+          <tr><td style="padding:6px 0;color:#6b7280">Time</td><td style="color:#111827">${escapeHtml(time)}</td></tr>
+        </table>
+        <p style="color:#374151;font-size:14px">
+          Totals are on the <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin" style="color:#2563eb">admin dashboard</a>.
+        </p>
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0"/>
+        <p style="color:#9ca3af;font-size:12px">
+          The photo and the visitor's details are not stored, so they are not in this email.
+        </p>
+      </div>
+    `,
+  });
+  // The Resend client reports a refused or failed send here instead of throwing.
+  if (error) throw new Error(`Resend: ${error.message}`);
 }

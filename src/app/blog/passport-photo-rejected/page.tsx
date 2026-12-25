@@ -4,8 +4,8 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/passport-photo-rejected';
 
 export const metadata: Metadata = {
-  title: 'What Happens If Your Passport Photo Gets Rejected? (And How to Fix It Fast)',
-  description: 'Passport photo rejected by the State Department or post office? Here is exactly what happens next, the most common rejection reasons, and how to get a compliant replacement in 30 seconds.',
+  title: { absolute: 'Passport Photo Rejected? What Happens Next & How to Fix It' },
+  description: 'Passport photo rejected by the State Department or post office? Here is what happens next, the most common reasons, and how to get your next photo right.',
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: 'What Happens If Your Passport Photo Gets Rejected?',
@@ -23,16 +23,16 @@ export const metadata: Metadata = {
 };
 
 const REJECTION_REASONS = [
-  { reason: 'Shadow on face or background', fix: 'Use two light sources facing you — a window plus a lamp on the other side. Or use AI to correct lighting automatically.' },
-  { reason: 'Background is not plain white', fix: 'Use a plain white wall or white foam board. AI services remove any background automatically and replace it with the correct white.' },
+  { reason: 'Shadow on face or background', fix: 'Use two light sources facing you — a window plus a lamp on the other side.' },
+  { reason: 'Background is not plain white', fix: 'Use a plain white wall or white foam board. A tool like ours can replace the background with white, but a real white background is the safest choice.' },
   { reason: 'Eyes not fully open or looking off-camera', fix: 'Look directly at the camera lens, not the screen. Take 10+ shots and choose the clearest one.' },
   { reason: 'Glasses on face', fix: 'Glasses have not been permitted in US passport photos since 2016 — remove them entirely, even clear frames.' },
   { reason: 'Head tilted or turned', fix: 'Face the camera straight on. Have someone else take the photo so you can focus on keeping your head level.' },
   { reason: 'Expression too strong or mouth open', fix: 'Neutral expression, mouth closed. Relax your face — imagine looking at someone you mildly like, not someone you love.' },
-  { reason: 'Head too large or too small in frame', fix: 'Your head should fill 70–80% of the frame. Stand 3–4 feet from the camera. An AI service auto-crops to the correct size.' },
+  { reason: 'Head too large or too small in frame', fix: 'In the finished photo, your head should fill 50–69% of the frame: 1 to 1⅜ inches on a 2×2 inch print. Stand 3–4 feet from the camera so there is room to crop.' },
   { reason: 'Photo older than 6 months', fix: 'A new photo is required every time you apply. Your old passport photo cannot be reused.' },
-  { reason: 'Photo is blurry or pixelated', fix: 'Use your phone\'s rear camera (not the selfie camera). Make sure there is enough light. AI services check resolution before approval.' },
-  { reason: 'Photo was digitally altered', fix: 'Do not use filters or skin-smoothing apps. AI passport photo services make only compliant adjustments (background removal, crop).' },
+  { reason: 'Photo is blurry or pixelated', fix: 'Use your phone\'s rear camera (not the selfie camera). Make sure there is enough light, then zoom in on the photo to check that it is sharp.' },
+  { reason: 'Photo was digitally altered', fix: 'Do not use filters, skin-smoothing apps or AI edits. The State Department asks you not to change your photo this way. Tools like ours replace the background, so read the official requirements before you use one.' },
 ];
 
 const FAQ = [
@@ -41,7 +41,7 @@ const FAQ = [
   { q: 'Can a post office reject my passport photo?', a: 'Yes. Postal acceptance agents are trained to check photos against State Department guidelines before accepting your application. They will reject photos that have obvious issues: wrong background color, glasses, visible shadows, or a photo that looks older than 6 months. This rejection is actually helpful — better to fix it before mailing than have the State Department return your entire application.' },
   { q: 'Can I use the same photo for a second application after rejection?', a: 'No. Once a photo is rejected, you should not reuse it. If it was rejected for a specific reason, that reason is still present in the photo. Get a new compliant photo and submit fresh.' },
   { q: 'Does a rejected passport photo mean my application is denied?', a: 'No. A photo rejection is not a denial of your passport application. It is a request to provide a correct photo. Your application remains open. Fix the photo and resubmit — your eligibility for a passport is not affected.' },
-  { q: 'How do I know if my photo will be rejected before I submit?', a: 'Use an AI passport photo service like Express Passport Photo. It automatically checks head size, background color, lighting, eye position, and resolution before you download. If any check fails, you are shown exactly what to fix. The service comes with a 100% acceptance guarantee.' },
+  { q: 'How do I know if my photo will be rejected before I submit?', a: 'You cannot know for certain, because the agency makes the final decision. Compare your photo with the official requirements for size, head height, background, lighting and expression. A tool like Express Passport Photo can check some of these for you, but it can miss things, and its free beta photos may or may not meet the requirements.' },
 ];
 
 const jsonLd = {
@@ -52,7 +52,7 @@ const jsonLd = {
       headline: 'What Happens If Your Passport Photo Gets Rejected?',
       description: 'A rejected passport photo delays your application by 2–4 weeks. Here is what to do and how to fix it fast.',
       datePublished: '2026-09-16',
-      dateModified: '2026-09-16',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -187,7 +187,7 @@ export default function PassportPhotoRejectedPage() {
               <span className="blog-meta">September 16, 2026 · 6 min read</span>
             </div>
             <h1 className="blog-h1">What Happens If Your Passport Photo Gets Rejected? (And How to Fix It Fast)</h1>
-            <p className="blog-lead">A photo rejection at the post office means same-day delay. A rejection after mailing means 2–4 extra weeks. Here is exactly what happens and how to get a replacement photo in 30 seconds.</p>
+            <p className="blog-lead">A photo rejection at the post office means same-day delay. A rejection after mailing means 2–4 extra weeks. Here is exactly what happens and how to get your replacement photo right.</p>
             <div className="blog-alert">
               <div className="blog-alert-icon">⚡</div>
               <div className="blog-alert-text"><strong>Just got rejected?</strong> Skip to Section 2 — it covers exactly what to do right now, step by step.</div>
@@ -202,7 +202,7 @@ export default function PassportPhotoRejectedPage() {
               <li>The two types of passport photo rejection</li>
               <li>What to do immediately after rejection</li>
               <li>The 10 most common rejection reasons — and how to fix each one</li>
-              <li>How to guarantee your replacement photo is accepted</li>
+              <li>How to give your replacement photo the best chance</li>
               <li>How to avoid rejection on your first try</li>
               <li>Frequently asked questions</li>
             </ol>
@@ -246,7 +246,7 @@ export default function PassportPhotoRejectedPage() {
               {[
                 { title: 'Read the rejection reason carefully', body: 'If rejected at the post office, ask the agent to be specific. If rejected by mail, read the State Department letter — it will name the exact reason. Knowing the reason tells you exactly what to fix.' },
                 { title: 'Do not resubmit the same photo', body: 'The rejected photo has a flaw. Resubmitting it will result in another rejection. You need a completely new photo.' },
-                { title: 'Get a new compliant photo — immediately', body: 'Upload a selfie to Express Passport Photo. The AI automatically checks all requirements and produces a compliant 2×2 photo in 30 seconds for $0.99. Download it and print at CVS or Walgreens.' },
+                { title: 'Take a new photo that fixes the problem', body: 'Retake the photo with the rejection reason in mind, or go to a photo studio. You can also try Express Passport Photo, which is free during its beta: it adds a white background, sizes the photo to 2×2 inches and runs automatic checks. Compare the result with the official requirements before you print it.' },
                 { title: 'Resubmit your application with the new photo', body: 'If rejected at the post office: bring the new photo back and resubmit the same day. If rejected by mail: complete a new DS-82 or DS-11, attach the new photo, and remail. Your previous payment is forfeited — you will need to pay again.' },
                 { title: 'Request expedited processing on resubmission', body: 'If your travel date is approaching, add the $60 expedited fee when you resubmit. A post-rejection resubmission goes back to the end of the queue — expedited processing recovers some of the lost time.' },
               ].map((s, i) => (
@@ -290,15 +290,15 @@ export default function PassportPhotoRejectedPage() {
           <div className="blog-section">
             <div className="blog-section-header">
               <div className="blog-section-num">4</div>
-              <h2 className="blog-h2">How to Guarantee Your Replacement Photo Is Accepted</h2>
+              <h2 className="blog-h2">How to Give Your Replacement Photo the Best Chance</h2>
             </div>
-            <p className="blog-p">After a rejection, the last thing you want is a second one. An AI passport photo service eliminates the guesswork — it checks your photo against every State Department requirement before you download it.</p>
+            <p className="blog-p">After a rejection, the last thing you want is a second one. No service can promise that a photo will be accepted, but careful checking helps. Here is how to use Express Passport Photo, which is free during its beta, as one of your checks.</p>
             <div className="steps">
               {[
-                { title: 'Upload any selfie to Express Passport Photo', body: 'Any photo from your phone camera works — any background, any room. The AI handles the technical corrections.' },
-                { title: 'AI removes the background and checks compliance', body: 'Background is replaced with the correct white. Head size, centering, eye openness, and lighting are all verified automatically.' },
-                { title: 'Download your compliant photo in 30 seconds', body: 'You get a print-ready 2×2 inch file. Send it to CVS or Walgreens for same-day printing ($1–3) or submit digitally for online applications.' },
-                { title: 'Submit with confidence — 100% guarantee', body: 'Express Passport Photo guarantees acceptance. If the photo is rejected by the government, you get a full refund. No questions asked.' },
+                { title: 'Upload a new photo to Express Passport Photo', body: 'Take a fresh photo in good light, facing the camera, without glasses. Any background works, because the tool replaces it with white.' },
+                { title: 'Read what the checks found', body: 'The tool looks at head position, eyes, glasses, lighting and sharpness, and tells you what it finds. If something needs fixing, take another photo.' },
+                { title: 'Download your photo', body: 'You get one JPEG, sized to 2×2 inches. If you print it, for example at CVS or Walgreens ($1–3), make sure it comes out at exactly that size.' },
+                { title: 'Check it against the official requirements', body: 'Our photos may or may not meet the official requirements. Compare yours with your rejection reason and the list above before you submit it.' },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -311,7 +311,7 @@ export default function PassportPhotoRejectedPage() {
             </div>
             <div className="callout success">
               <div className="callout-label">Total cost after rejection</div>
-              <p>New compliant photo: <strong>$0.99</strong>. CVS print: ~$2. Resubmission government fee: $130. Compare this to $16.99 for another Walgreens studio photo that might get rejected again.</p>
+              <p>New photo: <strong>free during our beta</strong>, or $16.99 at a Walgreens studio. CVS print: ~$2. Resubmission government fee: $130.</p>
             </div>
           </div>
 
@@ -328,7 +328,7 @@ export default function PassportPhotoRejectedPage() {
             </div>
             <div className="steps">
               {[
-                { title: 'Use an AI service with an automatic compliance check', body: 'Express Passport Photo checks head size, background, eye openness, lighting, and resolution before you download. You get a pass/fail on every requirement — not a guess.' },
+                { title: 'Use a tool with automatic checks', body: 'Express Passport Photo looks at head position, eyes, glasses, lighting and sharpness, and tells you what it finds. It can miss things, so treat it as a second pair of eyes, not a final answer.' },
                 { title: 'Take the photo in good daylight', body: 'Soft natural light from a window is the best setup. Avoid overhead lights that create shadows on your face, and avoid camera flash.' },
                 { title: 'Stand at least 2 feet from any wall', body: 'Distance between you and the wall prevents your shadow from appearing on the background. Even on a white wall, a shadow will cause rejection.' },
                 { title: 'Remove glasses — even clear ones', body: 'This has been a rule since 2016. Many people forget. The State Department will reject any photo with glasses, regardless of prescription or frame thickness.' },
@@ -383,14 +383,14 @@ export default function PassportPhotoRejectedPage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our AI checks every photo against the State Department&apos;s requirements before you download — so you never face a rejection.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool adds a white background, sizes your photo to the official dimensions and runs automatic checks. It is in free beta.</div>
           </div>
 
           <div className="blog-cta">
-            <h2>Replace your rejected photo in 30 seconds</h2>
-            <p>Upload a selfie. AI corrects the background, checks all requirements, and delivers a guaranteed-compliant photo. $0.99 — money-back guarantee.</p>
+            <h2>Make a new passport photo for free</h2>
+            <p>Upload a photo. We add a white background, size it to 2×2 inches and run automatic checks. Free during our beta — please check it before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get my replacement photo — $0.99
+              Get my replacement photo — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getBetaStats } from '@/lib/beta/stats';
+import { teamLinkPath } from '@/lib/beta/team';
+import AdminBetaPanel from '@/components/AdminBetaPanel';
 import AdminOrderCard from '@/components/AdminOrderCard';
 import AdminReviewModeration from '@/components/AdminReviewModeration';
 import type { Order } from '@/types/order';
@@ -28,6 +31,10 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false });
 
   const pendingReviews: Review[] = (reviewsRaw ?? []) as Review[];
+
+  const betaStats = await getBetaStats();
+  const teamPath = teamLinkPath();
+  const teamLink = teamPath && `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://expresspassportphoto.com'}${teamPath}`;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -65,6 +72,13 @@ export default async function AdminPage() {
             ))}
           </div>
         )}
+
+        {/* Free beta usage */}
+        <div className="mt-14">
+          <h2 className="text-2xl font-bold text-gray-900">Free beta</h2>
+          <p className="text-sm text-gray-500 mt-1 mb-6">Photos made with the free tool. Each day starts at midnight UTC.</p>
+          <AdminBetaPanel result={betaStats} teamLink={teamLink} />
+        </div>
 
         {/* Review moderation queue */}
         <div className="mt-14">

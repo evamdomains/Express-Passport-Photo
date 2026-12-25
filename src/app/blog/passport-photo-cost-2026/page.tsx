@@ -4,12 +4,12 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/passport-photo-cost-2026';
 
 export const metadata: Metadata = {
-  title: 'How Much Does a Passport Photo Cost in 2026? Honest Price Guide',
-  description: 'Passport photo prices in 2026 range from $0.99 to $19.99. Compare CVS, Walgreens, UPS Store and AI services. Find the cheapest option that\'s still government-compliant.',
+  title: { absolute: 'How Much Does a Passport Photo Cost in 2026? Price Guide' },
+  description: 'Passport photo prices in 2026 run from free to $19.99. Compare CVS, Walgreens, UPS Store, AAA and online tools, and see what each option includes.',
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: 'How Much Does a Passport Photo Cost in 2026?',
-    description: 'CVS charges $14.99. Walgreens $16.99. UPS $19.99. AI costs $0.99. Full price breakdown — and which option is actually worth it.',
+    description: 'CVS charges $14.99. Walgreens $16.99. UPS $19.99. Our online tool is free during its beta. Full price breakdown — and what each option includes.',
     url: CANONICAL,
     siteName: 'Express Passport Photo',
     type: 'article',
@@ -18,12 +18,12 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'How Much Does a Passport Photo Cost in 2026?',
-    description: 'CVS charges $14.99. Walgreens $16.99. AI costs $0.99. Full honest comparison.',
+    description: 'CVS charges $14.99. Walgreens $16.99. Our online tool is free during its beta. Full honest comparison.',
   },
 };
 
 const PROVIDERS = [
-  { name: 'Express Passport Photo (AI)', price: '$0.99', wait: '30 seconds', check: 'Automatic AI', highlight: true },
+  { name: 'Express Passport Photo (AI)', price: 'Free (beta)', wait: 'About 1 min', check: 'Automatic AI', highlight: true },
   { name: 'CVS Studio', price: '$14.99', wait: '10–30 min', check: 'Manual' },
   { name: 'USPS', price: '$15.00', wait: '10–20 min', check: 'Manual' },
   { name: 'Walgreens Studio', price: '$16.99', wait: '10–30 min', check: 'Manual' },
@@ -35,9 +35,9 @@ const PROVIDERS = [
 const FAQ = [
   { q: 'How much does a passport photo cost at CVS?', a: 'CVS charges $14.99 for a passport photo in 2026. This includes two printed 2×2 inch photos. Not all CVS locations have a photo studio, so call ahead to confirm availability.' },
   { q: 'How much does a passport photo cost at Walgreens?', a: 'Walgreens charges $16.99 for a passport photo in 2026. This includes two printed photos. Wait times vary from 10 to 45 minutes depending on location and time of day.' },
-  { q: 'What is the cheapest way to get a passport photo?', a: 'The cheapest option in 2026 is an AI passport photo service like Express Passport Photo at $0.99. It is also the fastest — your compliant photo is ready in 30 seconds. AAA members can also get free passport photos at AAA branches.' },
-  { q: 'Can I take my own passport photo at home?', a: 'Yes. US government rules allow self-taken passport photos. The photo must meet strict requirements: white background, correct head size, neutral expression, eyes open, no glasses. An AI service handles all of these automatically.' },
-  { q: 'Does a passport photo need to be professionally taken?', a: 'No. The US government does not require photos to be taken by a professional. You can take a selfie and use an AI tool to make it compliant. The photo just needs to meet technical specifications.' },
+  { q: 'What is the cheapest way to get a passport photo?', a: 'A free one. Express Passport Photo is free during its beta: you get one digital photo, which you check and print yourself. AAA members can also get free passport photos at AAA branches.' },
+  { q: 'Can I take my own passport photo at home?', a: 'Yes. US government rules allow self-taken passport photos. The photo must meet strict requirements: white background, correct head size, neutral expression, eyes open, no glasses. An online tool can help with the background and the size, but always check the photo yourself before you use it.' },
+  { q: 'Does a passport photo need to be professionally taken?', a: 'No. The US government does not require a professional photographer, but the photo must meet its requirements. The State Department also asks you not to change your photo with software, filters or AI. Tools like ours replace the background, so read the official requirements before you decide.' },
 ];
 
 const jsonLd = {
@@ -46,9 +46,9 @@ const jsonLd = {
     {
       '@type': 'Article',
       headline: 'How Much Does a Passport Photo Cost in 2026? Honest Price Guide',
-      description: 'Passport photo prices in 2026 range from $0.99 to $19.99. Compare CVS, Walgreens, UPS Store and AI services.',
+      description: 'Passport photo prices in 2026 run from free to $19.99. Compare CVS, Walgreens, UPS Store, AAA and online tools.',
       datePublished: '2026-09-08',
-      dateModified: '2026-09-08',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -205,9 +205,9 @@ export default function PassportPhotoCostPage() {
               <span className="blog-meta">September 8, 2026 · 6 min read</span>
             </div>
             <h1 className="blog-h1">How Much Does a Passport Photo Cost in 2026? Honest Price Guide</h1>
-            <p className="blog-lead">Prices range from $0.99 to $19.99. Before you drive to Walgreens or CVS, read this guide to understand exactly what you&apos;re paying for — and where to get the best value without risking rejection.</p>
+            <p className="blog-lead">Prices range from free to $19.99. Before you drive to Walgreens or CVS, read this guide to understand exactly what you&apos;re paying for — and which option suits you.</p>
             <div className="blog-stats">
-              <div className="blog-stat"><div className="blog-stat-val accent">$0.99</div><div className="blog-stat-label">AI Service</div></div>
+              <div className="blog-stat"><div className="blog-stat-val accent">Free</div><div className="blog-stat-label">Our Beta</div></div>
               <div className="blog-stat"><div className="blog-stat-val">$14.99</div><div className="blog-stat-label">CVS Studio</div></div>
               <div className="blog-stat"><div className="blog-stat-val">$16.99</div><div className="blog-stat-label">Walgreens</div></div>
               <div className="blog-stat"><div className="blog-stat-val">$19.99</div><div className="blog-stat-label">UPS Store</div></div>
@@ -227,7 +227,7 @@ export default function PassportPhotoCostPage() {
               <li>CVS passport photo cost</li>
               <li>Walgreens passport photo cost</li>
               <li>UPS Store and FedEx passport photo cost</li>
-              <li>AI passport photo services — the cheapest compliant option</li>
+              <li>AI passport photo services — the low-cost option</li>
               <li>Hidden costs nobody tells you about</li>
               <li>Frequently asked questions</li>
             </ol>
@@ -239,10 +239,10 @@ export default function PassportPhotoCostPage() {
               <div className="blog-section-num">1</div>
               <h2 className="blog-h2">Quick Answer: What Does a Passport Photo Cost in 2026?</h2>
             </div>
-            <p className="blog-p">In 2026, a standard US passport photo (2×2 inches, white background, ICAO-compliant) costs between <strong>$0.99 and $19.99</strong> depending on where you go. AI-powered services are the most affordable option and just as compliant as studio photos. In-store studios at CVS and Walgreens charge $14–17 and typically require a 10–30 minute wait.</p>
+            <p className="blog-p">In 2026, a standard US passport photo (2×2 inches, white background) costs between <strong>nothing and $19.99</strong> depending on where you go. Online tools are usually the most affordable option, but you check and print the photo yourself. In-store studios at CVS and Walgreens charge $14–17 and typically require a 10–30 minute wait.</p>
             <div className="callout tip">
               <div className="callout-label">TIP</div>
-              <p>If your priority is speed and price, an AI passport photo service like Express Passport Photo gives you a government-compliant photo in 30 seconds for $0.99 — with CVS pickup available if you want a physical print.</p>
+              <p>If your priority is price, Express Passport Photo is free during its beta. You get one digital photo with a white background, sized to the official dimensions. Please check it against the official requirements before you use it.</p>
             </div>
           </div>
 
@@ -287,7 +287,7 @@ export default function PassportPhotoCostPage() {
               <h2 className="blog-h2">CVS Passport Photo Cost</h2>
             </div>
             <p className="blog-p">CVS charges <strong>$14.99</strong> for a passport photo in 2026. This includes two printed 2×2 inch photos. Most CVS locations offer passport photo services during pharmacy hours, but not all locations have a dedicated photo studio — call ahead to confirm.</p>
-            <p className="blog-p">With Express Passport Photo, you can order a digital file for $0.99 and send it directly to your nearest CVS for printing the same day. This gives you the CVS pickup convenience at a fraction of the studio price.</p>
+            <p className="blog-p">If you already have a digital photo, printing it at a CVS photo counter usually costs much less than the studio price. Make sure it comes out at exactly 2×2 inches: photo kiosks often enlarge a picture to fill the sheet.</p>
           </div>
 
           {/* Section 4 */}
@@ -297,7 +297,7 @@ export default function PassportPhotoCostPage() {
               <h2 className="blog-h2">Walgreens Passport Photo Cost</h2>
             </div>
             <p className="blog-p">Walgreens charges <strong>$16.99</strong> for a passport photo in 2026. Like CVS, this includes two printed photos. Walgreens photo studios are available at most locations but wait times can vary significantly — up to 45 minutes during busy periods.</p>
-            <p className="blog-p">Walgreens also offers an online photo service, but you still need to upload a compliant photo yourself. Using an AI service to create the compliant photo first, then sending it to Walgreens for printing, is a faster and cheaper combined approach.</p>
+            <p className="blog-p">Walgreens also offers an online photo service, but you still need to upload a photo that meets the requirements yourself. Preparing the photo at home first, then printing it at Walgreens, can be a cheaper approach.</p>
           </div>
 
           {/* Section 5 */}
@@ -314,16 +314,16 @@ export default function PassportPhotoCostPage() {
           <div className="blog-section">
             <div className="blog-section-header">
               <div className="blog-section-num">6</div>
-              <h2 className="blog-h2">AI Passport Photo Services — The Cheapest Compliant Option</h2>
+              <h2 className="blog-h2">AI Passport Photo Services — The Low-Cost Option</h2>
             </div>
-            <p className="blog-p">AI passport photo services like Express Passport Photo have become the fastest-growing option in 2026. Here is how the process works:</p>
+            <p className="blog-p">AI passport photo services like Express Passport Photo work from a photo you take yourself. Here is how the process works:</p>
             <div className="steps">
               {[
-                'You upload a selfie from your phone — any background, any lighting',
-                'The AI removes the background and replaces it with the required white background',
+                'You upload a selfie from your phone — any background works, but good lighting matters',
+                'The AI removes the background and replaces it with a white one',
                 'The AI checks head position, eye openness, face centering, and lighting automatically',
-                'You download a government-compliant photo in 30 seconds',
-                'You can send the file to CVS or Walgreens for printing, or use the digital file for an online application',
+                'You download one JPEG, sized to the official dimensions',
+                'You compare it with the official requirements before you print it or use it in an application',
               ].map((text, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -332,8 +332,8 @@ export default function PassportPhotoCostPage() {
               ))}
             </div>
             <div className="callout success" style={{marginTop: 24}}>
-              <div className="callout-label">Guarantee</div>
-              <p><strong>Express Passport Photo charges $0.99</strong> for a digital download. The photo comes with a 100% acceptance guarantee — if it gets rejected, you get a full refund. No questions asked.</p>
+              <div className="callout-label">Free beta</div>
+              <p><strong>Express Passport Photo is free during its beta.</strong> No online service can promise that a photo will be accepted, and neither can we. Please check yours before you use it.</p>
             </div>
           </div>
 
@@ -347,7 +347,7 @@ export default function PassportPhotoCostPage() {
             <div className="risk-list">
               {[
                 'Driving time and gas — a 20-minute round trip adds real cost',
-                'Wait time — 10–45 minutes at a studio, vs 30 seconds at home',
+                'Wait time — 10–45 minutes at a studio',
                 'Rejection risk — if the studio photo does not meet government specs, you pay again',
                 'Reprint fees — some studios charge for a retake if the first attempt fails',
                 'Parking — at busy pharmacy locations this is often paid',
@@ -362,7 +362,7 @@ export default function PassportPhotoCostPage() {
             </div>
             <div className="callout warning" style={{marginTop: 20}}>
               <div className="callout-label">Bottom line</div>
-              <p>When you factor in time and travel, an AI service at $0.99 is not just cheaper — it saves 45 minutes to an hour of your day.</p>
+              <p>When you factor in time and travel, making the photo at home can save you money and a trip. You do need to check and print it yourself.</p>
             </div>
           </div>
 
@@ -406,15 +406,15 @@ export default function PassportPhotoCostPage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our AI is trained on US government passport photo specifications and ICAO international standards. We wrote this pricing guide to help travelers make an informed decision before spending $15–20 at a studio.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool sizes photos to the official dimensions, adds a white background and runs automatic checks. We wrote this pricing guide to help travelers make an informed decision before spending $15–20 at a studio.</div>
           </div>
 
           {/* CTA */}
           <div className="blog-cta">
-            <h2>Get your passport photo for $0.99</h2>
-            <p>ICAO-compliant. AI-verified. Ready in 30 seconds. Money-back guarantee.</p>
+            <h2>Make your passport photo for free</h2>
+            <p>Free during our beta. White background, official size and automatic checks. Please check your photo before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get started — $0.99
+              Get started — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

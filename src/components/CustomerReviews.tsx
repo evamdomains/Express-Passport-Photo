@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import styles from './CustomerReviews.module.css';
+import { FEATURES } from '@/config/features';
 import type { PublicReview } from '@/types/review';
 
 /**
@@ -57,13 +58,18 @@ export const SAMPLE_REVIEWS: Review[] = [
     rating: 5,
     text: 'I appreciated that they delete photos after 48 hours — privacy was a real concern for me. Smooth, professional, and refreshingly transparent.',
   },
-  {
-    name: 'Marcus T.',
-    location: 'Calgary, AB',
-    doc: 'PR Card',
-    rating: 5,
-    text: 'The money-back guarantee made it a no-brainer. Photo passed, so I never needed it, but knowing it was there is why I tried it.',
-  },
+  // Praises the money-back guarantee, which the free beta doesn't have.
+  ...(FEATURES.FREE_BETA
+    ? []
+    : [
+        {
+          name: 'Marcus T.',
+          location: 'Calgary, AB',
+          doc: 'PR Card',
+          rating: 5,
+          text: 'The money-back guarantee made it a no-brainer. Photo passed, so I never needed it, but knowing it was there is why I tried it.',
+        },
+      ]),
   {
     name: 'Aisha N.',
     location: 'Boston, MA',
@@ -79,6 +85,15 @@ export const SAMPLE_REVIEWS: Review[] = [
     text: 'Great experience overall. Had a question about head size and the chat answered quickly. Photo was accepted at the passport office.',
   },
 ];
+
+/**
+ * Splits reviews into two rows that slide opposite ways. Fewer than four cards
+ * can't fill a row and would leave a gap, so a short list shares some of them.
+ */
+export function splitIntoRows(reviews: Review[]): [Review[], Review[]] {
+  const perRow = Math.max(4, Math.ceil(reviews.length / 2));
+  return [reviews.slice(0, perRow), reviews.slice(-perRow)];
+}
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -164,10 +179,7 @@ export default function CustomerReviews() {
     };
   }, []);
 
-  // split into two rows for opposing marquee directions
-  const mid = Math.ceil(reviews.length / 2);
-  const rowA = reviews.slice(0, mid);
-  const rowB = reviews.slice(mid).length ? reviews.slice(mid) : reviews.slice(0, mid);
+  const [rowA, rowB] = splitIntoRows(reviews);
 
   const avg = isReal && count ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 4.9;
   const avgRounded = Math.round(avg * 10) / 10;
