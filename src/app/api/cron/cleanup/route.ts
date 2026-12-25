@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { deleteOldUsage } from '@/lib/beta/usage';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,9 @@ export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  // Runs once the response is sent, so it can't delay or break the photo cleanup.
+  after(deleteOldUsage);
 
   const supabase = createAdminClient();
 

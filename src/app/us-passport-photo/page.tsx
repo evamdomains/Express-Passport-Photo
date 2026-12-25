@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import PhotoUploadFlow from '@/components/PhotoUploadFlow';
+import { FEATURES } from '@/config/features';
+import { PHOTO_CHANGES } from '@/constants/photo-changes';
 
 // ─── Hero side images (configurable) ───────────────────────────────────────
 // To swap either image later: drop a new file in public/images/backgrounds/
@@ -14,33 +16,33 @@ const US_HERO_IMAGE_WIDTH = 768;
 const US_HERO_IMAGE_HEIGHT = 512;
 
 export const metadata: Metadata = {
-  title: 'US Passport Photo Online — $0.99 | 2×2 Inches, ICAO Compliant',
+  title: 'Free US Passport Photo Online — 2×2',
   description:
-    'Get a compliant US passport photo in 60 seconds. 2×2 inches, white background, ICAO compliant. Instant download $0.99. Meets all State Department requirements.',
+    'Make a US passport photo online, free during our beta. 2×2 inches, white background and automatic checks. Download your JPEG, then check it before use.',
   alternates: { canonical: 'https://expresspassportphoto.com/us-passport-photo' },
   openGraph: {
-    title: 'US Passport Photo — $0.99 | Express Passport Photo',
-    description: 'ICAO-compliant US passport photos. 2×2 inches, white background. Instant download.',
+    title: 'Free US Passport Photo Online | Express Passport Photo',
+    description: 'US passport photos at 2×2 inches with a white background. Free during our beta, with instant download.',
     images: [{ url: '/og-us-passport.png', width: 1200, height: 630 }],
   },
 };
 
 const FAQS = [
   { q: 'What size is a US passport photo?', a: 'US passport photos must be exactly 2×2 inches (51×51mm), printed at 300 DPI (600×600 pixels). The head height — chin to top of hair — must be between 1 inch and 1⅜ inches, occupying 50–69% of the image.' },
-  { q: 'What background color is required for a US passport photo?', a: 'Plain white or off-white with no patterns, shadows, or other people. Our AI automatically replaces any background with a compliant white background.' },
+  { q: 'What background color is required for a US passport photo?', a: 'Plain white or off-white with no patterns, shadows, or other people. Our tool replaces your background with plain white automatically.' },
   { q: 'Can I wear glasses in my US passport photo?', a: 'No. The State Department has required no glasses since November 1, 2016. Prescription glasses, sunglasses, and tinted lenses are all prohibited.' },
   { q: 'Can I smile in my US passport photo?', a: 'A natural closed-mouth expression is safest. A natural smile is technically permitted if it does not distort facial features. Wide smiles showing teeth may cause rejection.' },
   { q: 'How recent does my passport photo need to be?', a: 'Within the last 6 months. The photo must represent your current appearance. Significant changes (new beard, major weight change) may require a retake.' },
-  { q: 'Can I take my own passport photo at home?', a: 'Yes. Take a selfie against any background — we replace it automatically with compliant white. Good lighting and a neutral expression are all you need.' },
-  { q: 'What if my passport photo is rejected by the government?', a: 'We offer a 100% refund if your photo is rejected for any compliance reason covered by our checks. See our refund policy for full details.' },
-  { q: 'What format do I receive my files in?', a: 'Digital Download ($0.99): a high-res JPEG plus a print-ready 4×6 PDF with multiple copies tiled. Printed & Ready ($0.99): six physical pics at a nearby CVS or Walgreens.' },
-  { q: 'How do I print my digital passport photo?', a: 'Take the 4×6 PDF to any CVS, Walgreens, or photo lab and ask for a standard 4×6 print. Cut out the photos. Printing typically costs $0.35–$0.50.' },
-  { q: 'Is a US passport photo the same as a US visa photo?', a: 'Yes — identical specifications: 2×2 inches, white background, head 50–69% of frame. One set of photos works for both a passport and a US visa application.' },
-  { q: 'Can babies and infants have passport photos taken?', a: 'Yes, but the same rules apply. Eyes must be open and looking at the camera. The infant must be alone in the photo — no hands or car seats visible.' },
-  { q: 'Do I need to print my passport photo at a specific size?', a: 'Print the 4×6 PDF as a standard 4×6 photo. The photos are pre-sized and positioned — just cut along the white lines after printing.' },
-  { q: 'What happens if my photo is too dark or blurry?', a: 'Our AI checks image quality and will alert you before you pay if your photo is too dark or blurry. You can retake and re-upload for free.' },
-  { q: 'Can I use a filter or edit my passport photo?', a: 'No. Filters, edits, and color corrections are not permitted. The photo must accurately represent your current appearance.' },
-  { q: 'How long does the whole process take?', a: 'About 60 seconds from upload to download. Background removal, compliance checking, and PDF generation happen automatically after you upload.' },
+  { q: 'Can I take my own passport photo at home?', a: 'Yes. Good lighting and a neutral expression matter most. You can use any background, because our tool replaces it with plain white and sizes the photo for you. Please check the result before you use it.' },
+  { q: 'What if my passport photo is rejected by the government?', a: "You will be asked to send a new photo, which can delay your application. This is a free beta and we can't promise that a photo will be accepted, so please check yours against the official requirements before you apply." },
+  { q: 'What format do I receive my files in?', a: FEATURES.FREE_BETA ? 'One JPEG photo: 600×600 pixels, which prints at 2×2 inches at 300 DPI. The free beta does not include a PDF or a print sheet.' : 'Digital Download: a high-res JPEG plus a print-ready 4×6 PDF with multiple copies tiled. Printed & Ready: six physical pics at a nearby CVS or Walgreens.' },
+  { q: 'How do I print my digital passport photo?', a: FEATURES.FREE_BETA ? 'Print the JPEG on photo paper at exactly 2×2 inches. Photo kiosks often enlarge a picture to fill the sheet, so ask for the exact size and measure the print with a ruler before you use it.' : 'Take the 4×6 PDF to any CVS, Walgreens, or photo lab and ask for a standard 4×6 print. Cut out the photos. Printing typically costs $0.35–$0.50.' },
+  { q: 'Is a US passport photo the same as a US visa photo?', a: 'The size is the same: 2×2 inches, white background, head 50–69% of the frame. Other rules can differ, so check the official requirements for each application.' },
+  { q: 'Can babies and infants have passport photos taken?', a: 'Yes, and almost the same rules apply. It is okay if a baby\'s eyes are not entirely open, but all other children need their eyes open. The baby must be alone in the photo, with no hands or uncovered car seat visible.' },
+  { q: 'Do I need to print my passport photo at a specific size?', a: FEATURES.FREE_BETA ? 'Yes. A printed US passport photo must measure exactly 2×2 inches, with the head between 1 and 1⅜ inches tall. Measure your print before you attach it to your application.' : 'Print the 4×6 PDF as a standard 4×6 photo. The photos are pre-sized and positioned — just cut along the white lines after printing.' },
+  { q: 'What happens if my photo is too dark or blurry?', a: 'Our checks look at light and sharpness. If the face is too dark, unevenly lit or blurry, we ask you for a new photo and tell you what to change. Trying again is free.' },
+  { q: 'Can I use a filter or edit my passport photo?', a: `No. The State Department asks you not to change your photo with software, phone apps, filters or AI. Please note that our tool does change your photo. It ${FEATURES.FREE_BETA ? `${PHOTO_CHANGES}. It also crops the photo and straightens a tilted head` : 'replaces the background and crops the photo'}. Read the official requirements before you use it for an application.` },
+  { q: 'How long does the whole process take?', a: 'About 60 seconds from upload to download. Background removal, sizing and photo checks happen automatically after you upload.' },
 ];
 
 export default function USPassportPhotoPage() {
@@ -84,7 +86,7 @@ export default function USPassportPhotoPage() {
                   src={US_HERO_LEFT_IMAGE}
                   width={US_HERO_IMAGE_WIDTH}
                   height={US_HERO_IMAGE_HEIGHT}
-                  alt="Example of a compliant US passport photo"
+                  alt="Example US passport photo"
                   sizes="(min-width: 1024px) 38vw, 1px"
                   className="block w-full h-auto"
                 />
@@ -103,13 +105,16 @@ export default function USPassportPhotoPage() {
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
             US Passport Photo Online
           </h1>
-          <p className="text-brand-200 text-base mb-2">2×2 inches · White background · State Department compliant</p>
-          <p className="text-brand-300 text-sm mb-8">ICAO standard · 600×600px at 300 DPI · Head 50–69% of frame</p>
+          <p className="text-brand-200 text-base mb-2">2×2 inches · White background · Automatic checks</p>
+          <p className="text-brand-300 text-sm mb-8">600×600px at 300 DPI · Head 50–69% of frame</p>
           <div className="flex items-center justify-center gap-4 text-xs text-brand-300 flex-wrap">
             <span>✓ No account required</span>
-            <span>✓ Money-back guarantee</span>
+            <span>✓ Free during the beta</span>
             <span>✓ Instant download</span>
           </div>
+          {FEATURES.FREE_BETA && (
+            <p className="text-xs text-brand-200 mt-4">Free beta: please check your photo before you use it.</p>
+          )}
           </div>
 
           {/* Right image — hidden below lg so tablet/mobile layout is unchanged */}
@@ -126,7 +131,7 @@ export default function USPassportPhotoPage() {
                   src={US_HERO_RIGHT_IMAGE}
                   width={US_HERO_IMAGE_WIDTH}
                   height={US_HERO_IMAGE_HEIGHT}
-                  alt="Example of a compliant US visa photo"
+                  alt="Example US visa photo"
                   sizes="(min-width: 1024px) 38vw, 1px"
                   className="block w-full h-auto"
                 />
@@ -188,7 +193,7 @@ export default function USPassportPhotoPage() {
             { icon: '💡', title: 'Use natural light', tip: 'Stand facing a window. Avoid harsh overhead lighting that creates shadows under your nose or chin.' },
             { icon: '📐', title: 'Face directly forward', tip: 'Your head should be straight — no tilting left/right or up/down. Imagine aligning your nose with the center of the frame.' },
             { icon: '😐', title: 'Neutral expression', tip: 'Relax your face. Mouth closed, eyes open and looking directly at the camera. Avoid squinting or raising eyebrows.' },
-            { icon: '👕', title: 'Any background works', tip: 'Stand against any wall — our AI automatically replaces the background with compliant white. Avoid white shirts (they blend in).' },
+            { icon: '👕', title: 'Any background works', tip: 'Stand against any wall — our AI automatically replaces the background with plain white. Avoid white shirts (they blend in).' },
             { icon: '🕶️', title: 'Remove accessories', tip: 'Take off glasses, hats, and heavy jewelry. Hearing aids are allowed. Religious head coverings are allowed.' },
             { icon: '📱', title: 'Use portrait mode', tip: 'Hold your phone at eye level, arm extended. Portrait mode on modern smartphones produces excellent results.' },
           ].map(({ icon, title, tip }) => (
@@ -207,7 +212,7 @@ export default function USPassportPhotoPage() {
       <section className="bg-red-50 py-14 px-4">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl font-bold mb-2">What makes a passport photo get rejected</h2>
-          <p className="text-gray-500 text-sm mb-8">Our AI catches all of these before you pay.</p>
+          <p className="text-gray-500 text-sm mb-8">Our automatic checks look for most of these. They can&apos;t tell how old a photo is or spot hats and filters, so please check those yourself.</p>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
               'Glasses (even prescription)',

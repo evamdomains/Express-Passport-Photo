@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/ai-instant-photo' },
   title: 'AI Instant Photo',
   description:
-    'Get a government-compliant passport photo in three steps, under 5 minutes. AI removes the background and checks compliance automatically.',
+    'Make a passport photo in three steps, free during our beta. AI replaces the background with white, sizes your photo and runs automatic checks.',
 };
 
 export default function AiInstantPhotoPage() {

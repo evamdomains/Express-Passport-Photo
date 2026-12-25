@@ -1,7 +1,9 @@
 import type { StoreResult } from '@/types/photo';
 import { sendErrorAlert } from './alert';
 
-const PLACES_BASE = 'https://maps.googleapis.com/maps/api/place';
+// GOOGLE_MAPS_API_BASE is only set by `npm run local`, which serves sample stores.
+const MAPS_BASE = process.env.GOOGLE_MAPS_API_BASE || 'https://maps.googleapis.com';
+const PLACES_BASE = `${MAPS_BASE}/maps/api/place`;
 const API_KEY = process.env.GOOGLE_PLACES_API_KEY!;
 
 interface GeocodeResult {
@@ -10,7 +12,7 @@ interface GeocodeResult {
 }
 
 async function geocodeZip(zip: string): Promise<GeocodeResult> {
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(zip)}&key=${API_KEY}`;
+  const url = `${MAPS_BASE}/maps/api/geocode/json?address=${encodeURIComponent(zip)}&key=${API_KEY}`;
 
   let data: { status: string; results?: { geometry: { location: GeocodeResult } }[] };
   try {

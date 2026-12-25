@@ -1,7 +1,7 @@
 'use client';
 
 import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
-import type { BiometricData, BiometricConfig, ImageQualityMetrics } from '@/types/biometric';
+import type { BiometricData, BiometricConfig, ClarityMetrics, ImageQualityMetrics } from '@/types/biometric';
 import { buildBiometrics, emptyBiometrics, INNER_MOUTH_IDX, IDX, type LM } from './landmarks';
 import { estimateEyeGaze } from './EyeGazeEstimator';
 import { evaluateEyeVisibility } from './EyeVisibilityEvaluator';
@@ -9,7 +9,8 @@ import { buildEyeRegions } from './EyeOcclusionEvaluator';
 import { EYE_OCCLUSION_CONFIG } from './eye-occlusion-rules';
 import { evaluateEyePixelVisibility, type EyeCropMetric } from './EyePixelVisibilityEvaluator';
 import { computeFaceQualityScore } from './quality-config';
-import { EXPOSURE } from './image-quality';
+import { EXPOSURE_BOX_WIDTH, exposureBox, measureExposure, type ExposureMetrics, type Pixels } from './exposure-metrics';
+import { clarityBox, clarityScale, measureClarity } from './face-clarity';
 import { suppressMediapipeConsoleNoise } from './suppress-mediapipe-logs';
 
 /**
@@ -171,46 +172,34 @@ function contrastOf(gray: Float64Array): number {
   return Math.sqrt(Math.max(0, sq / n - m * m)) / 255;
 }
 
-/** Face-region exposure metrics (mean brightness, under/over, shadows, left↔right
- *  balance) over the gray ROI. Mirrors the server analyzer so the gate agrees. */
-function exposureOf(gray: Float64Array, w: number, h: number): {
-  meanBrightness: number;
-  underExposureScore: number;
-  overExposureScore: number;
-  shadowScore: number;
-  lightingBalanceScore: number;
-} {
-  const n = gray.length || 1;
-  let sum = 0, dark = 0, bright = 0;
-  for (const v of gray) {
-    sum += v;
-    if (v < EXPOSURE.darkPx) dark++;
-    if (v > EXPOSURE.brightPx) bright++;
-  }
-  const meanBrightness = sum / n;
-  const shadowThresh = Math.max(0, meanBrightness - EXPOSURE.shadowDelta);
-  let shadow = 0;
-  for (const v of gray) if (v < shadowThresh) shadow++;
-
-  // Left ↔ right balance over the two half-width columns of the ROI.
-  const half = Math.floor(w / 2);
-  let lSum = 0, lN = 0, rSum = 0, rN = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const v = gray[y * w + x];
-      if (x < half) { lSum += v; lN++; } else { rSum += v; rN++; }
-    }
-  }
-  const lightingBalanceScore = lN && rN ? Math.abs(lSum / lN - rSum / rN) : 0;
-
-  return {
-    meanBrightness: round(meanBrightness, 1),
-    underExposureScore: round(dark / n, 3),
-    overExposureScore: round(bright / n, 3),
-    shadowScore: round(shadow / n, 3),
-    lightingBalanceScore: round(lightingBalanceScore, 1),
-  };
+/** Part of the photo as pixels, resized to this width. */
+function pixelsOf(bitmap: ImageBitmap, box: Box, toWidth: number): Pixels | null {
+  const width = Math.max(1, Math.round(toWidth));
+  const height = Math.max(1, Math.round((width * box.height) / box.width));
+  const ctx = makeCanvas(width, height).getContext('2d', { willReadFrequently: true }) as
+    | CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!ctx) return null;
+  ctx.imageSmoothingQuality = 'high'; // skipping pixels would look like sharp detail
+  ctx.drawImage(bitmap as CanvasImageSource, box.x, box.y, box.width, box.height, 0, 0, width, height);
+  return { data: ctx.getImageData(0, 0, width, height).data, width, height, channels: 4 };
 }
+
+/** Face-region exposure metrics, from the measurement the server repeats on the uploaded file. */
+function exposureOf(bitmap: ImageBitmap, bio: BiometricData): ExposureMetrics | null {
+  const box = asBox(exposureBox(bio));
+  const px = box && pixelsOf(bitmap, box, Math.min(EXPOSURE_BOX_WIDTH, box.width));
+  return px && measureExposure(px, bio);
+}
+
+/** Focus and cover of the face. The server repeats this one too. */
+function clarityOf(bitmap: ImageBitmap, bio: BiometricData): ClarityMetrics | undefined {
+  const box = asBox(clarityBox(bio));
+  const px = box && pixelsOf(bitmap, box, box.width * clarityScale(bio));
+  return (px && measureClarity(px, bio)) ?? undefined;
+}
+
+const asBox = (b: { left: number; top: number; width: number; height: number } | null): Box | null =>
+  b && { x: b.left, y: b.top, width: b.width, height: b.height };
 
 /**
  * Eyeglasses signal: strong-edge density on the NOSE BRIDGE (between the eyes) ÷
@@ -294,7 +283,7 @@ function eyeBox(inn: LM, out: LM, up: LM, low: LM): Box | null {
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
 /** Measure sharpness/contrast/edge over the face + eye ROIs. */
-function computeImageQuality(lm: LM[], bitmap: ImageBitmap): ImageQualityMetrics {
+function computeImageQuality(lm: LM[], bitmap: ImageBitmap, bio: BiometricData): ImageQualityMetrics {
   const unknown: ImageQualityMetrics = {
     sharpnessScore: 0, eyeSharpness: 0, contrast: 0, edgeDensity: 0, faceQualityScore: 0, measured: false,
   };
@@ -323,8 +312,9 @@ function computeImageQuality(lm: LM[], bitmap: ImageBitmap): ImageQualityMetrics
     const eyeSharpness = eyeVars.length ? round(Math.min(...eyeVars), 1) : sharpnessScore;
 
     const faceQualityScore = computeFaceQualityScore({ sharpnessScore, contrast, edgeDensity });
-    const exposure = exposureOf(face.gray, face.w, face.h);
+    const exposure = exposureOf(bitmap, bio);
     const glassesScore = detectGlassesScore(lm, bitmap);
+    const clarity = clarityOf(bitmap, bio);
     return {
       sharpnessScore,
       eyeSharpness,
@@ -333,6 +323,7 @@ function computeImageQuality(lm: LM[], bitmap: ImageBitmap): ImageQualityMetrics
       faceQualityScore,
       ...exposure,
       glassesScore,
+      clarity,
       measured: true,
     };
   } catch {
@@ -400,7 +391,7 @@ async function analyzeBitmap(
         right: eyeCropMetric(bitmap, tightEyeBox(faces[0][IDX.rEyeIn], faces[0][IDX.rEyeOut], faces[0][IDX.rEyeUp], faces[0][IDX.rEyeLow])),
       });
 
-  const quality = computeImageQuality(faces[0], bitmap);
+  const quality = computeImageQuality(faces[0], bitmap, bio);
   return { bio: { ...bio, gaze, eyeVisibility: visibility, eyeRegions, eyePixelVisibility }, quality };
 }
 

@@ -6,5 +6,5 @@ export const OG_IMAGE = {
   url: '/og-image.png',
   width: 1200,
   height: 630,
-  alt: 'Before and after: a selfie turned into a compliant passport photo',
+  alt: 'Before and after: a selfie turned into a passport photo with a white background',
 };

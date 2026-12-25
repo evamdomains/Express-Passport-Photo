@@ -4,8 +4,8 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/emergency-passport-24-hours';
 
 export const metadata: Metadata = {
-  title: 'How to Get an Emergency Passport in 24 Hours (2026 Guide)',
-  description: 'Need a passport today or tomorrow? Here is exactly how to get an emergency US passport appointment, what documents to bring, how much it costs, and how to get a compliant passport photo the same day.',
+  title: { absolute: 'How to Get an Emergency Passport in 24 Hours (2026 Guide)' },
+  description: 'How to get an emergency US passport appointment, which documents to bring, what it costs, and how to get your passport photo ready the same day.',
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: 'How to Get an Emergency Passport in 24 Hours (2026 Guide)',
@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Can I get a passport photo at the passport agency?',
-    a: 'Most passport agencies do not take photos on-site. You must bring two identical 2×2 inch photos with you to the appointment. The easiest option is to use an AI passport photo service like Express Passport Photo (upload, download in 30 seconds, print at any CVS or Walgreens near the agency) the morning of your appointment.',
+    a: 'Most passport agencies do not take photos on-site. You must bring two identical 2×2 inch photos with you to the appointment. You can have them taken at a store such as CVS or Walgreens, or make your own at home. Express Passport Photo is free during its beta: you get one digital photo, which you check and print yourself, so leave extra time.',
   },
   {
     q: 'What if I need to travel internationally in less than 24 hours?',
@@ -59,9 +59,9 @@ const jsonLd = {
     {
       '@type': 'Article',
       headline: 'How to Get an Emergency Passport in 24 Hours (2026 Guide)',
-      description: 'Need a passport today or tomorrow? Here is exactly how to get an emergency US passport appointment, what documents to bring, how much it costs, and how to get a compliant passport photo the same day.',
+      description: 'How to get an emergency US passport appointment, which documents to bring, what it costs, and how to get your passport photo ready the same day.',
       datePublished: '2026-11-06',
-      dateModified: '2026-11-06',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -230,13 +230,13 @@ export default function EmergencyPassportPage() {
               <span className="blog-meta">November 6, 2026 · 8 min read</span>
             </div>
             <h1 className="blog-h1">How to Get an Emergency Passport in 24 Hours (2026 Guide)</h1>
-            <p className="blog-lead">Emergency passport appointments are real — but only if you qualify and know exactly how to get one. Here is what actually works, what documents you must bring, and how to get a compliant photo the same morning.</p>
+            <p className="blog-lead">Emergency passport appointments are real — but only if you qualify and know exactly how to get one. Here is what actually works, what documents you must bring, and how to get your photo ready the same morning.</p>
             <div className="stat-tiles">
               {[
                 { val: '26', label: 'Regional agencies nationwide' },
                 { val: '72 hrs', label: 'Max travel window to qualify' },
                 { val: '$230', label: 'Emergency passport total cost' },
-                { val: '30 sec', label: 'Passport photo — Express AI' },
+                { val: 'Free', label: 'Our photo tool (beta)' },
               ].map(s => (
                 <div key={s.val} className="stat-tile">
                   <div className="stat-val">{s.val}</div>
@@ -266,7 +266,7 @@ export default function EmergencyPassportPage() {
               <li>The 26 regional passport agencies</li>
               <li>Step-by-step: how to get an emergency passport</li>
               <li>Documents you must bring to your appointment</li>
-              <li>Getting a compliant passport photo the same day</li>
+              <li>Getting a passport photo the same day</li>
               <li>Emergency passport timeline: what to expect</li>
               <li>Frequently asked questions</li>
             </ol>
@@ -388,7 +388,7 @@ export default function EmergencyPassportPage() {
                 },
                 {
                   title: 'Get your passport photos the morning of your appointment',
-                  body: 'Most agencies do not take photos on-site. Bring two identical 2×2 inch printed photos. Upload to Express Passport Photo the morning of your appointment, download in 30 seconds, and print at any CVS or Walgreens near the agency.',
+                  body: 'Most agencies do not take photos on-site. Bring two identical 2×2 inch printed photos. Have them taken at a store such as CVS or Walgreens, or make your own at home. Section 5 explains both.',
                 },
                 {
                   title: 'Complete Form DS-11 or DS-82',
@@ -451,14 +451,14 @@ export default function EmergencyPassportPage() {
           <div className="blog-section">
             <div className="blog-section-header">
               <div className="blog-section-num">5</div>
-              <h2 className="blog-h2">Getting a Compliant Passport Photo the Same Day</h2>
+              <h2 className="blog-h2">Getting a Passport Photo the Same Day</h2>
             </div>
-            <p className="blog-p">Passport agencies do not take photos. You must bring two identical printed 2×2 inch photos that meet all government requirements. On the morning of an emergency appointment, the fastest way to get a compliant photo is:</p>
+            <p className="blog-p">Passport agencies do not take photos. You must bring two identical printed 2×2 inch photos that meet all government requirements. A store such as CVS or Walgreens can take and print them for you. If you would rather make them at home, here is how:</p>
             <div className="steps">
               {[
                 { title: 'Take the photo at home with your phone', body: 'Plain white wall, eyes open, face centered, no glasses. Use the rear camera in good natural light. Take 10–15 shots and pick the clearest one.' },
-                { title: 'Upload to Express Passport Photo', body: 'AI removes the background, corrects the crop to 2×2 inches, verifies compliance, and delivers a print-ready file in 30 seconds. $0.99.' },
-                { title: 'Print at CVS or Walgreens near the agency', body: "Open the email or link on your phone, go to any CVS or Walgreens, use the photo kiosk to print the 4×6 file. 2 passport photos print in one 4×6 print — costs $1–3. Ready in minutes. Many CVS locations open at 7am." },
+                { title: 'Upload to Express Passport Photo', body: 'AI replaces the background with white, sizes the crop to 2×2 inches and runs automatic checks. You get one JPEG, free during our beta. Compare it with the official requirements before you print it: the State Department asks you not to change your photo with software or AI.' },
+                { title: 'Print at CVS or Walgreens near the agency', body: "Save the photo to your phone and ask at the photo counter for two prints at exactly 2×2 inches. Photo kiosks often enlarge a picture to fill the sheet, so measure the prints with a ruler. Expect to pay $1–3. Many CVS locations open at 7am." },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -470,8 +470,8 @@ export default function EmergencyPassportPage() {
               ))}
             </div>
             <div className="callout success">
-              <div className="callout-label">Total time</div>
-              <p>Under 15 minutes from taking the photo to having two printed photos in hand. The whole process — upload, compliance check, download, print — takes less time than driving to a studio that may not be open yet.</p>
+              <div className="callout-label">Leave extra time</div>
+              <p>No service can promise that a photo will be accepted, and neither can we. Check your prints before you leave, and know where your nearest store photo counter is in case you need a backup.</p>
             </div>
           </div>
 
@@ -485,7 +485,7 @@ export default function EmergencyPassportPage() {
             <div className="timeline">
               {[
                 { time: 'Night before', title: 'Gather all documents', body: 'Collect your birth certificate, ID, completed DS form, proof of travel, and payment. Set everything in one folder.' },
-                { time: 'Morning of — 7:00 am', title: 'Get your passport photo', body: 'Take a photo at home, upload to Express Passport Photo, download the file, and print at the nearest CVS or Walgreens. Have 2 printed photos in hand before 7:30am.' },
+                { time: 'Morning of — 7:00 am', title: 'Get your passport photo', body: 'Have your photo taken at a store, or make one at home, check it and print it at exactly 2×2 inches. Have 2 printed photos in hand before you leave for the agency.' },
                 { time: 'Morning of — before appointment', title: 'Review your documents one more time', body: 'DS form complete? ID valid? Certified birth certificate present? Two photos? Payment ready? Flight itinerary or ticket printed or on your phone?' },
                 { time: 'At the agency', title: 'Sign DS-11 in front of the agent (if applicable)', body: 'Do not sign DS-11 before arriving. The agent will review your documents, witness your signature, collect your fees, and process your application.' },
                 { time: 'Same day — 2–4 hours later', title: 'Pick up your passport', body: 'For same-day service at a passport agency, your passport is typically ready the same afternoon. The agent will tell you the pickup time when you submit.' },
@@ -544,14 +544,14 @@ export default function EmergencyPassportPage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Every photo is verified against State Department requirements before you download — so your photo passes the first time, even when time is short.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool adds a white background, sizes your photo to the official dimensions and runs automatic checks. It is in free beta.</div>
           </div>
 
           <div className="blog-cta">
             <h2>Need a passport photo right now?</h2>
-            <p>Upload a selfie. AI verifies compliance and delivers a print-ready file in 30 seconds. $0.99 — print at any CVS or Walgreens this morning.</p>
+            <p>Upload a photo. We add a white background, size it to 2×2 inches and run automatic checks. Free during our beta — please check it before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get my passport photo — $0.99
+              Get my passport photo — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

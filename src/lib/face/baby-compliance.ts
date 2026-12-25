@@ -126,7 +126,8 @@ export function evaluateBabyHeadRotation(bio: BiometricData): AxisResult {
   });
   const pitch = babyPose(bio.pitch, BABY_THRESHOLDS.rotationWarnDeg, BABY_THRESHOLDS.rotationFailDeg, {
     ok: '',
-    nudge: bio.pitch > 0 ? "Lower your baby's chin slightly." : "Lift your baby's chin slightly.",
+    // +pitch = chin down, as everywhere else in the face code.
+    nudge: bio.pitch > 0 ? "Lift your baby's chin slightly." : "Lower your baby's chin slightly.",
   });
   const worst = rank(pitch.status) > rank(yaw.status) ? pitch : yaw;
   return worst.status === 'PASS'

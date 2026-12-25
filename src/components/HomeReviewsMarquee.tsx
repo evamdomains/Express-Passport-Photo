@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import styles from './CustomerReviews.module.css';
-import { SAMPLE_REVIEWS, type Review } from './CustomerReviews';
+import { SAMPLE_REVIEWS, splitIntoRows, type Review } from './CustomerReviews';
 import type { PublicReview } from '@/types/review';
 
 /**
@@ -63,9 +63,7 @@ export default function HomeReviewsMarquee() {
     };
   }, []);
 
-  const mid = Math.ceil(reviews.length / 2);
-  const rowA = reviews.slice(0, mid);
-  const rowB = reviews.slice(mid).length ? reviews.slice(mid) : reviews.slice(0, mid);
+  const [rowA, rowB] = splitIntoRows(reviews);
 
   return (
     <div className={styles.section}>

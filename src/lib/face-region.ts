@@ -1,13 +1,18 @@
 import sharp from 'sharp';
 import type { BiometricData } from '@/types/biometric';
+import type { Pixels } from './face/exposure-metrics';
 
 /**
  * Shared helpers to isolate the FACE region (using the MediaPipe biometric) and
- * read its raw grayscale pixels. Used by the exposure + blur analyzers so they
- * ignore the background entirely.
+ * read its raw pixels. Used by the exposure + blur analyzers so they ignore the
+ * background entirely.
  *
  * Reads RAW pixels of the extracted region — Sharp's `.stats()` ignores a prior
  * `.extract()` and would report whole-image statistics.
+ *
+ * Phones store most portrait photos sideways with a note (EXIF) to turn them. The
+ * browser measured the face on the upright photo, so `.rotate()` has to come first
+ * or the box lands on the wrong part of the picture.
  */
 
 export interface PxBox {
@@ -40,7 +45,7 @@ export function faceBoxPx(bio: BiometricData | undefined, W: number, H: number):
 /** Extract a box and return its raw grayscale pixels (optionally downscaled to fit `maxW`). */
 export async function grayRoi(buffer: Buffer, box: PxBox, maxW?: number): Promise<GrayRoi | null> {
   try {
-    let pipeline = sharp(buffer).extract(box).greyscale();
+    let pipeline = sharp(buffer).rotate().extract(box).greyscale();
     if (maxW && box.width > maxW) pipeline = pipeline.resize(maxW, maxW, { fit: 'inside' });
     const { data, info } = await pipeline.raw().toBuffer({ resolveWithObject: true });
     if (!data.length) return null;
@@ -50,9 +55,18 @@ export async function grayRoi(buffer: Buffer, box: PxBox, maxW?: number): Promis
   }
 }
 
-/** Mean of a single-channel buffer (0–255). */
-export function meanOf(data: Buffer): number {
-  let sum = 0;
-  for (let i = 0; i < data.length; i++) sum += data[i];
-  return data.length ? sum / data.length : 0;
+/** Extract a box as sRGB pixels, at most `maxW` wide. Null if sharp can't read the file (HEIC). */
+export async function colourRoi(buffer: Buffer, box: PxBox, maxW: number): Promise<Pixels | null> {
+  try {
+    const { data, info } = await sharp(buffer)
+      .rotate()
+      .extract(box)
+      .resize({ width: maxW, withoutEnlargement: true })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height, channels: 3 };
+  } catch {
+    return null;
+  }
 }

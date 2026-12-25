@@ -6,11 +6,12 @@ import HowItWorks from '@/components/HowItWorks';
 import HumanReviewMarketing from '@/components/HumanReviewSections';
 import HomeReviewsMarquee from '@/components/HomeReviewsMarquee';
 import OrderStatusLookup from '@/components/OrderStatusLookup';
+import { FEATURES } from '@/config/features';
 import { OG_IMAGE } from '@/lib/seo';
 
-const HOME_TITLE = 'Passport Photo Online in 60 Seconds — $0.99 | Express Passport Photo';
+const HOME_TITLE = 'Free Passport Photo Online | Express Passport Photo';
 const HOME_DESCRIPTION =
-  'Get a government-accepted passport photo in 60 seconds. AI removes the background and checks compliance. Instant digital download $0.99. CVS/Walgreens pickup $0.99.';
+  'Make a US or Canadian passport photo online, free during our beta. White background, official size, automatic checks. Download your JPEG right away.';
 
 export const metadata: Metadata = {
   // `absolute` so the layout's "| Express Passport Photo" template isn't
@@ -43,7 +44,7 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
       <div className="relative bg-gray-50">
         <div
           role="img"
-          aria-label={`Example of a compliant ${label} photo`}
+          aria-label={`Example ${label} photo`}
           className="w-full aspect-[3/4]"
           style={{
             backgroundImage: `url('${COMPLIANT_EXAMPLES_IMAGE}')`,
@@ -52,10 +53,10 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
             backgroundRepeat: 'no-repeat',
           }}
         />
-        {/* Compliant badge */}
+        {/* Example badge */}
         <div className="absolute top-3 right-3 inline-flex items-center gap-1 bg-green-700 text-white text-[11px] font-bold pl-1.5 pr-2.5 py-1 rounded-full shadow-lg shadow-green-500/30">
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-          Compliant
+          Example
         </div>
       </div>
 
@@ -67,7 +68,7 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
         </div>
         <div className="mt-4 h-px bg-gray-100" />
         <ul className="mt-4 space-y-2.5">
-          {['White background', 'Correct size & head position', 'Face centered, eyes open', 'ICAO / government compliant'].map((c) => (
+          {['White background', 'Correct size & head position', 'Face centered, eyes open', 'Neutral expression, no glasses'].map((c) => (
             <li key={c} className="flex items-center gap-2.5 text-sm text-gray-600">
               <span className="flex items-center justify-center w-5 h-5 rounded-full bg-green-50 shrink-0">
                 <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
@@ -84,11 +85,11 @@ function PassportPhotoExample({ position, label, size }: { position: string; lab
 const FAQ_ITEMS = [
   {
     q: 'What documents do I need a passport photo for?',
-    a: 'Passport applications and renewals, US visa applications, Canadian PR Card, Global Entry/TSA PreCheck, Real ID, and most government ID applications.',
+    a: 'Passport applications and renewals, visa applications and permanent resident cards are the most common. Our free beta makes photos for US passports, US visas, US baby passports, Canadian passports and Canadian PR cards. Canada asks for a photo taken by a commercial photographer or studio, so check its official rules first.',
   },
   {
     q: 'How long does the whole process take?',
-    a: 'About 60 seconds from upload to your digital download. Background removal, compliance checking, and PDF generation happen automatically.',
+    a: 'About 60 seconds from upload to your digital download. Background removal, sizing and photo checks all happen automatically.',
   },
   {
     q: 'What makes a passport photo get rejected?',
@@ -96,23 +97,31 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Can I use a selfie?',
-    a: "Yes. Take a selfie against any background — we automatically replace it with a compliant white background. Make sure you're in good light, facing the camera directly.",
+    a: "Yes. Take a selfie against any background — we automatically replace it with a plain white one. Make sure you're in good light, facing the camera directly.",
   },
   {
     q: 'What format do I receive my photos in?',
-    a: 'A high-resolution JPEG plus a print-ready 4×6 PDF with multiple copies tiled. The PDF is optimized for pharmacy printing.',
+    a: FEATURES.FREE_BETA
+      ? 'One JPEG photo, sized to the official dimensions of your document: 2×2 inches for US documents or 50×70 mm for Canadian ones. The free beta does not include a PDF or a print sheet.'
+      : 'A high-resolution JPEG plus a print-ready 4×6 PDF with multiple copies tiled. The PDF is optimized for pharmacy printing.',
   },
-  {
-    q: 'How does the CVS/Walgreens pickup work?',
-    a: 'During checkout, enter your zip code and select a nearby store with photo printing. We upload your photos to that store. You get an email when ready — usually within 3 hours.',
-  },
+  ...(FEATURES.FREE_BETA
+    ? []
+    : [
+        {
+          q: 'How does the CVS/Walgreens pickup work?',
+          a: 'During checkout, enter your zip code and select a nearby store with photo printing. We upload your photos to that store. You get an email when ready — usually within 3 hours.',
+        },
+      ]),
   {
     q: 'Is my photo stored permanently?',
-    a: 'No. All uploaded and processed photos are automatically deleted within 48 hours of your order being fulfilled.',
+    a: FEATURES.FREE_BETA
+      ? "No. In the free beta we don't store your photo. It goes to our server and to PhotoRoom, which removes the background, and the finished JPEG comes straight back to you."
+      : 'No. All uploaded and processed photos are automatically deleted within 48 hours of your order being fulfilled.',
   },
   {
-    q: 'Do you guarantee compliance?',
-    a: "Yes. We check face size, head position, eye state, and background. If a government agency rejects your photo for a covered compliance reason, we issue a full refund.",
+    q: 'Will my photo be accepted?',
+    a: 'No online service can promise that. We size your photo to the official dimensions, make the background white, and run automatic checks on things like head position, eyes, glasses and lighting. This is a free beta, so your photo may or may not meet the official requirements. Please check it before you use it.',
   },
 ];
 
@@ -131,12 +140,12 @@ export default function HomePage() {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: 'Express Passport Photo — Digital Download',
-      description: 'ICAO-compliant passport photo, instant digital download.',
+      description: 'Free online passport photo with a white background, sized to the official dimensions. Digital JPEG download.',
       image: 'https://expresspassportphoto.com/og-image.png',
       brand: { '@type': 'Brand', name: 'Express Passport Photo' },
       offers: {
         '@type': 'Offer',
-        price: '0.99',
+        price: '0',
         priceCurrency: 'USD',
         availability: 'https://schema.org/InStock',
         url: 'https://expresspassportphoto.com/upload',
@@ -158,16 +167,16 @@ export default function HomePage() {
             {/* Tagline badge */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-brand-100 px-3 py-1.5 rounded-full text-sm font-medium mb-5 border border-white/20">
               <svg className="w-4 h-4 text-green-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-              Government-compliant photos from your phone
+              Free beta: passport photos from your phone
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-              Government-accepted<br className="hidden sm:block" /> passport photos<br className="hidden sm:block" />{' '}
+              Free online<br className="hidden sm:block" /> passport photos<br className="hidden sm:block" />{' '}
               <span className="text-brand-200">in 60 seconds</span>
             </h1>
             <p className="text-brand-100 text-lg mb-8 max-w-lg">
-              Upload any selfie. AI removes the background, checks compliance, and delivers a
-              print-ready photo. Starting at $0.99.
+              Upload a selfie. We make the background white, size it to the official dimensions and
+              run automatic checks. Free during our beta — please check your photo before you use it.
             </p>
 
             {/* CTA */}
@@ -176,7 +185,7 @@ export default function HomePage() {
                 href="/upload?autoscroll=1"
                 className="inline-flex items-center gap-2 bg-white text-brand-800 font-extrabold px-8 py-4 rounded-2xl text-lg shadow-xl hover:bg-brand-50 transition-colors"
               >
-                Get My Passport Photo Now — $0.99
+                Get My Free Passport Photo
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                 </svg>
@@ -200,11 +209,11 @@ export default function HomePage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                Money-back guarantee
+                Free during the beta
               </span>
               <span className="flex items-center gap-1.5">
                 <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                ICAO compliant
+                Official photo sizes
               </span>
             </div>
           </div>
@@ -222,8 +231,8 @@ export default function HomePage() {
       {/* ── Document types ───────────────────────────────────────────────── */}
       <section className="bg-gray-50 py-16 px-4">
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-3">Works for these documents</h2>
-          <p className="text-center text-gray-500 text-sm mb-10">Select your document type to get started</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-3">Choose your document</h2>
+          <p className="text-center text-gray-500 text-sm mb-10">Pick one and we&apos;ll size your photo for it</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {[
               { id: 'us_passport', country: 'US' as const, name: 'US Passport', size: '2×2 in', href: '/us-passport-photo' },
@@ -252,19 +261,19 @@ export default function HomePage() {
       </section>
 
       {/* ── Human Expert Review (trust · how-it-works · comparison · social proof) ─ */}
-      <HumanReviewMarketing />
+      {!FEATURES.FREE_BETA && <HumanReviewMarketing />}
 
       {/* ── Check your Expert Review status by Order ID ──────────────────────── */}
-      <OrderStatusLookup />
+      {!FEATURES.FREE_BETA && <OrderStatusLookup />}
 
       {/* ── Compliance examples ──────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-16 sm:py-20">
         <div className="text-center mb-12 sm:mb-14">
-          <p className="text-brand-600 text-sm font-semibold uppercase tracking-widest mb-2">Compliance guaranteed</p>
+          <p className="text-brand-600 text-sm font-semibold uppercase tracking-widest mb-2">Photo examples</p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
             What a compliant photo <span className="text-brand-600">looks like</span>
           </h2>
-          <p className="text-gray-500 text-base mt-3">Every photo we produce meets these standards automatically.</p>
+          <p className="text-gray-500 text-base mt-3">Use these examples as a guide when you check your own photo.</p>
         </div>
         <div className="flex flex-wrap justify-center gap-6 sm:gap-8">
           <PassportPhotoExample position="0%" label="US Passport" size="2×2 in" />
@@ -277,7 +286,7 @@ export default function HomePage() {
       <section className="bg-brand-900 text-white py-16">
         <div className="text-center mb-10 px-4">
           <p className="text-brand-200 text-sm font-semibold uppercase tracking-widest mb-2">What Customers Say</p>
-          <h2 className="text-2xl sm:text-3xl font-bold">Passport photos that actually get approved</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold">Passport photos made easy</h2>
         </div>
         <HomeReviewsMarquee />
       </section>
@@ -287,12 +296,16 @@ export default function HomePage() {
         <h2 className="text-2xl sm:text-3xl font-bold text-center mb-10">Why choose Express Passport Photo</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
           {[
-            { icon: '🤖', title: 'AI-Powered', desc: 'Automatic background removal and compliance checking on every photo.' },
-            { icon: '⚡', title: 'Instant Download', desc: 'Get your print-ready files in under 60 seconds — any time, any day.' },
-            { icon: '🏪', title: 'CVS/Walgreens Pickup', desc: 'Prefer physical prints? Pick up from 8,000+ locations near you.' },
-            { icon: '🛡️', title: 'Money-Back Guarantee', desc: 'Government rejects it for compliance? We refund 100%, no questions.' },
-            { icon: '👤', title: 'No Account Needed', desc: 'Just upload, pay, and download. Nothing to sign up for. It\'s easy.' },
-            { icon: '🔒', title: 'Photos Deleted in 48hrs', desc: 'Your images are automatically removed after your order is fulfilled.' },
+            { icon: '🤖', title: 'AI-Powered', desc: 'Automatic background removal, plus checks on head position, eyes, glasses and lighting.' },
+            { icon: '⚡', title: 'Instant Download', desc: 'Get your photo in under 60 seconds — any time, any day.' },
+            FEATURES.FREE_BETA
+              ? { icon: '🎁', title: 'Free During the Beta', desc: 'No payment and no card details. Just your photo.' }
+              : { icon: '🏪', title: 'CVS/Walgreens Pickup', desc: 'Prefer physical prints? Pick up from 8,000+ locations near you.' },
+            { icon: '📐', title: 'Official Photo Sizes', desc: 'Sized to 2×2 in for US documents, or 50×70 mm for Canadian ones.' },
+            { icon: '👤', title: 'No Account Needed', desc: 'Just upload and download. Nothing to sign up for. It\'s easy.' },
+            FEATURES.FREE_BETA
+              ? { icon: '🔒', title: 'Photos Not Stored', desc: 'We send your finished photo straight back to you and keep no copy.' }
+              : { icon: '🔒', title: 'Photos Deleted in 48hrs', desc: 'Your images are automatically removed after your order is fulfilled.' },
           ].map(({ icon, title, desc }) => (
             <div key={title} className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
               <div className="text-3xl mb-3" aria-hidden="true">{icon}</div>
@@ -328,14 +341,15 @@ export default function HomePage() {
               if (typeof val === 'boolean') return val ? <Tick /> : <Cross />;
               return <span className={accent ? 'font-extrabold text-brand-700' : 'text-gray-500 text-sm'}>{val}</span>;
             };
-            const rows: [string, string | boolean, string | boolean, string | boolean][] = [
-              ['Price', '$0.99', '$15–$20', '$10–$15'],
+            type Row = [string, string | boolean, string | boolean, string | boolean];
+            const pickupRow: Row[] = FEATURES.FREE_BETA ? [] : [['Store pickup option', true, "You're already there", false]];
+            const rows: Row[] = [
+              ['Price', 'Free', '$15–$20', '$10–$15'],
               ['Wait time', '60 seconds', '30–60 min', '15–60 min'],
               ['Available 24/7', true, false, true],
-              ['AI compliance check', true, false, '~50%'],
+              ['Automatic photo checks', true, false, '~50%'],
               ['Instant download', true, false, true],
-              ['Store pickup option', true, "You're already there", false],
-              ['Money-back guarantee', true, false, '~20%'],
+              ...pickupRow,
               ['No account required', true, true, false],
             ];
             return (
@@ -351,7 +365,7 @@ export default function HomePage() {
                             Best value
                           </span>
                           <div className="font-extrabold text-base leading-tight">Express<br />Passport Photo</div>
-                          <div className="text-xs font-medium text-brand-100 mt-1">from $0.99</div>
+                          <div className="text-xs font-medium text-brand-100 mt-1">free during the beta</div>
                         </div>
                       </th>
                       <th className="w-1/4 p-5 align-bottom font-semibold text-gray-500 text-center">At a Pharmacy</th>
@@ -389,6 +403,24 @@ export default function HomePage() {
       <section className="max-w-4xl mx-auto px-4 py-16 sm:py-20">
         <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">Simple, transparent pricing</h2>
         <p className="text-center text-gray-500 text-sm mb-10">No subscriptions. No surprises. No account required.</p>
+        {FEATURES.FREE_BETA ? (
+          <div className="border-2 border-brand-600 rounded-2xl p-7 flex flex-col max-w-sm mx-auto">
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Digital Download</p>
+            <p className="text-5xl font-extrabold mb-1">Free</p>
+            <p className="text-gray-500 text-sm mb-5">One JPEG photo, free during the beta</p>
+            <ul className="space-y-2 text-sm text-gray-600 mb-7 flex-1">
+              {['No payment or card details', 'Sized to the official dimensions', 'White background and automatic checks'].map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-green-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <Link href="/upload" className="block text-center bg-brand-600 text-white py-3 rounded-xl font-semibold hover:bg-brand-700 transition-colors">
+              Get My Free Photo
+            </Link>
+          </div>
+        ) : (
         <div className="grid sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
           <div className="border border-gray-200 rounded-2xl p-7 flex flex-col">
             <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Digital Download</p>
@@ -427,15 +459,18 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+        )}
 
-        {/* Guarantee badge */}
-        <div className="flex items-center justify-center gap-3 mt-8 p-4 bg-green-50 border border-green-100 rounded-2xl max-w-sm mx-auto">
-          <div className="text-3xl" aria-hidden="true">🛡️</div>
-          <div>
-            <p className="font-semibold text-green-800 text-sm">100% Money-Back Guarantee</p>
-            <p className="text-green-700 text-xs mt-0.5">Rejected by the government? Full refund, no questions asked.</p>
+        {/* Beta note */}
+        {FEATURES.FREE_BETA && (
+          <div className="flex items-center justify-center gap-3 mt-8 p-4 bg-green-50 border border-green-100 rounded-2xl max-w-sm mx-auto">
+            <div className="text-3xl" aria-hidden="true">🔍</div>
+            <div>
+              <p className="font-semibold text-green-800 text-sm">Please check your photo before you use it</p>
+              <p className="text-green-700 text-xs mt-0.5">This is a free beta. Your photo may or may not meet the official requirements.</p>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────────── */}
@@ -459,17 +494,17 @@ export default function HomePage() {
       {/* ── Final CTA ────────────────────────────────────────────────────── */}
       <section className="bg-brand-800 text-white py-16 px-4 text-center">
         <h2 className="text-2xl sm:text-3xl font-bold mb-3">Ready to get your passport photo?</h2>
-        <p className="text-brand-200 mb-8 text-sm">Takes 60 seconds. ICAO compliant. Money-back guarantee.</p>
+        <p className="text-brand-200 mb-8 text-sm">Free during the beta. Please check your photo before you use it.</p>
         <Link
           href="/upload?autoscroll=1"
           className="inline-flex items-center gap-2 bg-white text-brand-800 font-extrabold px-10 py-4 rounded-2xl text-lg shadow-xl hover:bg-brand-50 transition-colors"
         >
-          Get My Passport Photo Now — $0.99
+          Get My Free Passport Photo
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/>
           </svg>
         </Link>
-        <p className="text-brand-300 text-xs mt-4">No account required · Instant download · Stripe secured</p>
+        <p className="text-brand-300 text-xs mt-4">No account required · Instant download · Nothing to pay</p>
       </section>
     </>
   );

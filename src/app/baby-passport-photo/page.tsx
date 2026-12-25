@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import PhotoUploadFlow from '@/components/PhotoUploadFlow';
+import { FEATURES } from '@/config/features';
 
 // ─── Hero side images (configurable) ───────────────────────────────────────
 // Left = infant passport examples; right = US passport example. Both float as
@@ -15,9 +16,9 @@ const BABY_HERO_RIGHT_WIDTH = 794;
 const BABY_HERO_RIGHT_HEIGHT = 658;
 
 export const metadata: Metadata = {
-  title: 'Baby Passport Photo Online — $0.99 | 2×2 Inches, ICAO Compliant',
+  title: 'Free Baby Passport Photo Online',
   description:
-    'Get a compliant baby or infant passport photo in 60 seconds. 2×2 inches, white background, State Department compliant. AI removes the background — no studio needed. Instant download $0.99.',
+    'Make a baby or infant passport photo at home, free during our beta. 2×2 inches, white background and automatic checks. Please check it before you use it.',
   keywords: [
     'baby passport photo',
     'infant passport photo',
@@ -30,8 +31,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: 'https://expresspassportphoto.com/baby-passport-photo' },
   openGraph: {
-    title: 'Baby Passport Photo — $0.99 | Express Passport Photo',
-    description: 'ICAO-compliant baby & infant passport photos. 2×2 inches, white background. Take it at home, no studio needed.',
+    title: 'Free Baby Passport Photo Online | Express Passport Photo',
+    description: 'Baby and infant passport photos at 2×2 inches with a white background. Take it at home, free during our beta.',
     images: [{ url: '/og-baby-passport.png', width: 1200, height: 630 }],
   },
 };
@@ -39,16 +40,16 @@ export const metadata: Metadata = {
 const FAQS = [
   { q: 'What size is a baby passport photo?', a: 'A baby passport photo is the same size as an adult US passport photo: exactly 2×2 inches (51×51mm), printed at 300 DPI (600×600 pixels). The head should be centered and sized like any other passport photo — our AI checks this automatically.' },
   { q: 'Does my baby need to have their eyes open?', a: 'Ideally yes, but the US State Department makes an exception for infants and very young children who cannot reliably keep their eyes open. A natural, relaxed photo with eyes mostly open is best — our checker will flag closed eyes so you can retake if needed.' },
-  { q: 'Can I hold my baby for the photo?', a: 'No hands, arms, or other people may be visible. Lay your baby on their back on a plain white sheet and take the photo from directly above, or prop them in a car seat with a white blanket. Our AI replaces the background with compliant white automatically.' },
-  { q: 'What background do I need for a baby passport photo?', a: 'Plain white or off-white with no shadows, patterns, or toys. The easiest method is laying the baby on a white sheet — our AI then removes and replaces the background with a compliant white automatically.' },
+  { q: 'Can I hold my baby for the photo?', a: 'No hands, arms, or other people may be visible. Lay your baby on their back on a plain white sheet and take the photo from directly above, or prop them in a car seat with a white blanket. Our AI replaces the background with plain white automatically.' },
+  { q: 'What background do I need for a baby passport photo?', a: 'Plain white or off-white with no shadows, patterns, or toys. The easiest method is laying the baby on a white sheet — our AI then replaces the background with plain white automatically.' },
   { q: 'Can my baby have a pacifier or toy in the photo?', a: 'No. Pacifiers, bottles, toys, and hands must not be visible. The baby must be alone in the frame with nothing covering the face.' },
   { q: 'Does my baby need a neutral expression?', a: 'A neutral expression is preferred, but the rules are relaxed for infants. The most important things are a clear, front-facing view of the face with eyes open if possible and mouth closed.' },
-  { q: 'How do I take a passport photo of a newborn?', a: 'Lay the newborn on their back on a plain white sheet and photograph from directly above in soft, even light. Make sure no hands support the head within the frame. Upload it and our AI handles the background and compliance checks.' },
+  { q: 'How do I take a passport photo of a newborn?', a: 'Lay the newborn on their back on a plain white sheet and photograph from directly above in soft, even light. Make sure no hands support the head within the frame. Upload it and our AI replaces the background and runs automatic checks.' },
   { q: 'How recent does the baby photo need to be?', a: 'Within the last 6 months. Babies change quickly, so use a recent photo that represents your child\'s current appearance.' },
-  { q: 'What if my baby photo is rejected?', a: 'We offer a 100% refund if your photo is rejected by a government agency for any compliance reason covered by our checks. See our refund policy for full details.' },
-  { q: 'What format do I receive the files in?', a: 'A high-res JPEG plus a print-ready 4×6 PDF with multiple copies tiled. Take the PDF to any CVS, Walgreens, or photo lab for a standard 4×6 print.' },
+  { q: 'What if my baby photo is rejected?', a: "You will be asked to send a new photo, which can delay your application. This is a free beta and we can't promise that a photo will be accepted, so please check yours against the official requirements before you apply." },
+  { q: 'What format do I receive the files in?', a: FEATURES.FREE_BETA ? 'One JPEG photo: 600×600 pixels, which prints at 2×2 inches at 300 DPI. The free beta does not include a PDF or a print sheet.' : 'A high-res JPEG plus a print-ready 4×6 PDF with multiple copies tiled. Take the PDF to any CVS, Walgreens, or photo lab for a standard 4×6 print.' },
   { q: 'Is a baby passport photo different from an adult one?', a: 'The technical specs are identical (2×2 inches, white background, head sizing). The only differences are relaxed expression/eyes-open rules and that the baby must be photographed alone with no hands or props visible.' },
-  { q: 'How long does the whole process take?', a: 'About 60 seconds from upload to download. Background removal, compliance checking, and PDF generation happen automatically after you upload.' },
+  { q: 'How long does the whole process take?', a: 'About 60 seconds from upload to download. Background removal, sizing and photo checks happen automatically after you upload.' },
 ];
 
 export default function BabyPassportPhotoPage() {
@@ -92,7 +93,7 @@ export default function BabyPassportPhotoPage() {
                   src={BABY_HERO_LEFT_IMAGE}
                   width={BABY_HERO_LEFT_WIDTH}
                   height={BABY_HERO_LEFT_HEIGHT}
-                  alt="Examples of compliant infant and baby passport photos"
+                  alt="Example infant and baby passport photos"
                   priority
                   unoptimized
                   sizes="(min-width: 1024px) 38vw, 1px"
@@ -112,13 +113,16 @@ export default function BabyPassportPhotoPage() {
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
               Baby Passport Photo Online
             </h1>
-            <p className="text-brand-200 text-base mb-2">2×2 inches · White background · State Department compliant</p>
+            <p className="text-brand-200 text-base mb-2">2×2 inches · White background · Automatic checks</p>
             <p className="text-brand-300 text-sm mb-8">For infants &amp; children · 600×600px at 300 DPI · Take it at home</p>
             <div className="flex items-center justify-center gap-4 text-xs text-brand-300 flex-wrap">
               <span>✓ No account required</span>
-              <span>✓ Money-back guarantee</span>
+              <span>✓ Free during the beta</span>
               <span>✓ Instant download</span>
             </div>
+            {FEATURES.FREE_BETA && (
+              <p className="text-xs text-brand-200 mt-4">Free beta: please check your photo before you use it.</p>
+            )}
           </div>
 
           {/* Right image — US passport example (hidden below lg) */}
@@ -135,7 +139,7 @@ export default function BabyPassportPhotoPage() {
                   src={BABY_HERO_RIGHT_IMAGE}
                   width={BABY_HERO_RIGHT_WIDTH}
                   height={BABY_HERO_RIGHT_HEIGHT}
-                  alt="Example of a compliant US passport photo"
+                  alt="Example US passport photo"
                   unoptimized
                   sizes="(min-width: 1024px) 38vw, 1px"
                   className="block w-full h-auto"
@@ -217,7 +221,7 @@ export default function BabyPassportPhotoPage() {
       <section className="bg-red-50 py-14 px-4">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl font-bold mb-2">What makes a baby passport photo get rejected</h2>
-          <p className="text-gray-500 text-sm mb-8">Our AI catches all of these before you pay.</p>
+          <p className="text-gray-500 text-sm mb-8">Our automatic checks look for most of these. They can&apos;t tell how old a photo is and may miss pacifiers, hats and filters, so please check those yourself.</p>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
               'Hands or another person visible',

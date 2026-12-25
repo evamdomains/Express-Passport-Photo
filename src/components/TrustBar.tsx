@@ -1,8 +1,8 @@
 const ITEMS = [
-  'ICAO Compliant',
-  'Accepted by Government',
-  'Ready in 60 Seconds',
-  '100% Money-Back Guarantee',
+  'Free During the Beta',
+  'Official Photo Sizes',
+  'White Background',
+  'Automatic Checks',
 ];
 
 export default function TrustBar() {

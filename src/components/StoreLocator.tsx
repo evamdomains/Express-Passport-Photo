@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { FEATURES } from '@/config/features';
 import type { StoreResult } from '@/types/photo';
 
 // Lazy-load the animated map: it's purely decorative, so it should never block
@@ -24,8 +25,8 @@ interface StoreResults {
 
 const TRUST = [
   'Ready in 60 seconds',
-  'Accepted by Government',
-  'ICAO Compliant',
+  'Official Photo Sizes',
+  'White Background',
   'Print at Nearby Stores',
 ];
 
@@ -222,7 +223,9 @@ export default function StoreLocator() {
         )}
 
         <p className="mt-8 text-center text-xs text-gray-400">
-          When printing, ask for &quot;4×6 standard print&quot; and bring your digital file on your phone.
+          {FEATURES.FREE_BETA
+            ? 'When printing a US photo, ask for exactly 2×2 inches. Bring your digital file on your phone.'
+            : 'When printing, ask for "4×6 standard print" and bring your digital file on your phone.'}
         </p>
       </section>
     </>

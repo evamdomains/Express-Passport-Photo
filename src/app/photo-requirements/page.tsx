@@ -3,11 +3,12 @@ import Link from 'next/link';
 import RequirementSection, {
   type RequirementSectionData,
 } from '@/components/photo-requirements/RequirementSection';
+import { FEATURES } from '@/config/features';
 
 export const metadata: Metadata = {
   title: 'Passport Photo Requirements & Examples',
   description:
-    'Learn the official passport photo requirements including pose, glasses, clothing, babies, toddlers, examples, and common mistakes before uploading your passport photo.',
+    'Passport photo requirements with examples: pose, expression, glasses, clothing, babies and toddlers, and the common mistakes to avoid before you upload.',
   alternates: { canonical: '/photo-requirements' },
 };
 
@@ -195,9 +196,9 @@ const SECTIONS: RequirementSectionData[] = [
     ],
     government: (
       <>
-        Infant photos are assessed with relaxed tolerances for eyes, mouth, expression and head
-        pose. The essentials remain: the baby alone in frame, face fully visible, eyes not fully
-        closed, and no crying, laughing or wide-open mouth.
+        For a US passport, the State Department says it is okay if a baby’s eyes are not entirely
+        open. Older children need their eyes open. Lay the baby on a plain white or off-white sheet
+        and avoid shadows on the face.
       </>
     ),
   },
@@ -213,13 +214,13 @@ export default function PhotoRequirementsPage() {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M12 3 4 6v6c0 4.5 3.4 7.6 8 9 4.6-1.4 8-4.5 8-9V6l-8-3Z" />
             </svg>
-            Government-compliant guidance
+            Requirements guide
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight">
             Photo Requirements &amp; Examples
           </h1>
           <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">
-            Learn exactly what makes a passport photo acceptable before uploading your picture.
+            See the main passport photo rules, with examples, before you upload your picture.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -246,16 +247,20 @@ export default function PhotoRequirementsPage() {
         <div className="mt-12 rounded-3xl bg-brand-600 px-6 py-10 text-center">
           <h2 className="text-2xl font-bold text-white">Ready when you are</h2>
           <p className="mt-2 text-brand-100 max-w-xl mx-auto">
-            Follow these requirements and your photo is far more likely to pass on the first try.
-            Not sure? Our experts can review it for you.
+            Follow these requirements to give your photo the best chance.{' '}
+            {FEATURES.FREE_BETA
+              ? 'Our tool is free during the beta. Please check your photo before you use it.'
+              : 'Not sure? Our experts can review it for you.'}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link href="/upload" className="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50">
               Start my passport photo
             </Link>
-            <Link href="/human-review" className="rounded-xl border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-              Learn about expert review
-            </Link>
+            {!FEATURES.FREE_BETA && (
+              <Link href="/human-review" className="rounded-xl border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                Learn about expert review
+              </Link>
+            )}
           </div>
         </div>
       </div>
