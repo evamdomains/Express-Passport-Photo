@@ -75,7 +75,7 @@ export default function CanadaPassportPhotoPage() {
       </div>
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white py-16 px-4 mt-2">
+      <section className="overflow-x-clip bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white py-16 px-4 mt-2">
         <div className="max-w-[88rem] mx-auto flex items-center justify-center gap-6 lg:gap-8 xl:gap-12">
           {/* Left image — hidden below lg so tablet/mobile layout is unchanged */}
           <div className="hidden lg:block flex-1 max-w-lg perspective-1000">

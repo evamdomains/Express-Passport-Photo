@@ -160,7 +160,7 @@ export default function HomePage() {
       ))}
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white">
+      <section className="overflow-x-clip bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white">
         <div className="max-w-6xl mx-auto px-4 py-14 sm:py-20 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Left: copy */}
           <div>
