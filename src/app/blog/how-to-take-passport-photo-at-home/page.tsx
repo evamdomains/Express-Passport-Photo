@@ -4,12 +4,12 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/how-to-take-passport-photo-at-home';
 
 export const metadata: Metadata = {
-  title: 'How to Take a Passport Photo at Home (Step-by-Step)',
-  description: 'Take a government-compliant passport photo at home using your phone. Follow these exact steps for background, lighting, framing, and pass the State Department\'s requirements on the first try.',
+  title: { absolute: 'How to Take a Passport Photo at Home (Step-by-Step)' },
+  description: 'How to take a passport photo at home with your phone: background, lighting, camera position and framing, plus the common reasons photos get rejected.',
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: 'How to Take a Passport Photo at Home (Step-by-Step Guide)',
-    description: 'You don\'t need a studio. With a plain wall, decent light, and your phone you can get a government-compliant photo in minutes.',
+    description: 'You don\'t need a studio. With a plain wall, decent light and your phone, you can take a US passport photo in minutes.',
     url: CANONICAL,
     siteName: 'Express Passport Photo',
     type: 'article',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'How to Take a Passport Photo at Home',
-    description: 'Step-by-step guide: background, lighting, camera position, compliance check. No studio needed.',
+    description: 'Step-by-step guide: background, lighting, camera position and final checks. No studio needed.',
   },
 };
 
@@ -45,12 +45,12 @@ const REJECTION_REASONS = [
 ];
 
 const FAQ = [
-  { q: 'Can I take my own passport photo at home?', a: 'Yes. The US Department of State explicitly allows self-taken passport photos. The photo just needs to meet technical specifications. An AI service ensures your selfie is automatically made compliant.' },
-  { q: 'What is the best background for a passport photo at home?', a: 'A plain white wall is ideal. If your wall has a slight texture or color, use an AI tool to remove the background automatically — it will replace it with the correct white. Avoid patterned wallpaper, colored walls, or anything that creates shadows.' },
+  { q: 'Can I take my own passport photo at home?', a: 'Yes. The State Department says a friend or family member can take your photo, as long as it meets the requirements. It also asks you not to change the photo with software, filters or AI. Tools like ours replace the background, so read the official requirements before you decide.' },
+  { q: 'What is the best background for a passport photo at home?', a: 'A plain white wall is ideal. If your wall has a slight texture or color, hang a plain white sheet. A tool like ours can also replace the background with white, but a real white background is the safest choice. Avoid patterned wallpaper, colored walls, or anything that creates shadows.' },
   { q: 'Can I use my phone camera for a passport photo?', a: 'Yes. Modern smartphone cameras take high enough quality photos for passport use. Use the rear camera (not the front/selfie camera) for best image quality. Portrait mode is fine, but turn off filters.' },
   { q: 'Can I smile in a passport photo?', a: 'No. The US government requires a neutral expression with your mouth closed. A slight natural expression is acceptable, but an open smile is not.' },
   { q: 'What should I wear for a passport photo?', a: 'Wear everyday clothing. Uniforms are not permitted. Do not wear anything white that blends into the white background. Avoid hats and head coverings unless worn daily for religious reasons.' },
-  { q: 'How do I know if my photo meets US passport requirements?', a: 'You can use an AI passport photo service that automatically checks compliance. Express Passport Photo checks head size, positioning, background, lighting, and eye openness before you download.' },
+  { q: 'How do I know if my photo meets US passport requirements?', a: 'Compare it with the official list on travel.state.gov. Express Passport Photo can also check some things for you, such as head position, lighting and whether your eyes are open. It can miss problems, so always look the photo over yourself.' },
 ];
 
 const jsonLd = {
@@ -59,9 +59,9 @@ const jsonLd = {
     {
       '@type': 'Article',
       headline: 'How to Take a Passport Photo at Home (Step-by-Step Guide)',
-      description: 'Take a government-compliant passport photo at home using your phone.',
+      description: 'How to take a US passport photo at home using your phone.',
       datePublished: '2026-09-08',
-      dateModified: '2026-09-08',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -221,7 +221,7 @@ export default function PassportPhotoAtHomePage() {
               <span className="blog-meta">September 8, 2026 · 7 min read</span>
             </div>
             <h1 className="blog-h1">How to Take a Passport Photo at Home (Step-by-Step Guide)</h1>
-            <p className="blog-lead">You don&apos;t need a studio. With a plain wall, decent light, and your phone, you can take a government-compliant passport photo in minutes. This guide walks you through each step.</p>
+            <p className="blog-lead">You don&apos;t need a studio. With a plain wall, decent light, and your phone, you can take your own US passport photo in minutes. This guide walks you through each step.</p>
             <div className="blog-prereqs">
               <div className="blog-prereq"><div className="blog-prereq-dot"></div>Smartphone camera</div>
               <div className="blog-prereq"><div className="blog-prereq-dot"></div>White or light-colored wall</div>
@@ -240,7 +240,7 @@ export default function PassportPhotoAtHomePage() {
               <li>Get your lighting right</li>
               <li>Position your camera correctly</li>
               <li>Take the photo</li>
-              <li>Run the photo through an AI compliance check</li>
+              <li>Run the photo through an automatic check</li>
               <li>Print or submit digitally</li>
               <li>Common reasons passport photos get rejected</li>
               <li>Frequently asked questions</li>
@@ -263,7 +263,7 @@ export default function PassportPhotoAtHomePage() {
             </div>
             <div className="callout tip">
               <div className="callout-label">Why this matters</div>
-              <p>If any single requirement is off — even a shadow on the background — your application may be delayed or returned. An AI tool catches these issues before you print.</p>
+              <p>If any single requirement is off — even a shadow on the background — your application may be delayed or returned. A careful check before you print can save you that delay.</p>
             </div>
           </div>
 
@@ -290,7 +290,7 @@ export default function PassportPhotoAtHomePage() {
             </div>
             <div className="callout warning">
               <div className="callout-label">Shortcut</div>
-              <p>If you can&apos;t get a clean white background, use Express Passport Photo — it automatically removes and replaces your background with the correct white. You can photograph in front of any color.</p>
+              <p>If you can&apos;t get a clean white background, Express Passport Photo can replace it with white. The State Department asks you not to change your photo with software or AI, so a real white background is the safest choice.</p>
             </div>
           </div>
 
@@ -343,7 +343,7 @@ export default function PassportPhotoAtHomePage() {
               <div className="blog-section-num">4</div>
               <h2 className="blog-h2">Position Your Camera Correctly</h2>
             </div>
-            <p className="blog-p">Correct framing is essential. Your head must fill 70–80% of the frame. Here is the setup to get there:</p>
+            <p className="blog-p">Correct framing is essential. In the finished photo, your head should fill 50–69% of the frame, so leave some space around it. Here is the setup to get there:</p>
             <div className="steps">
               {[
                 { title: 'Use the rear camera, not the front camera', body: 'The rear camera takes higher-quality photos and has less distortion. Have a family member or friend take the photo, or use a timer and place your phone on a surface.' },
@@ -390,14 +390,14 @@ export default function PassportPhotoAtHomePage() {
           <div className="blog-section">
             <div className="blog-section-header">
               <div className="blog-section-num">6</div>
-              <h2 className="blog-h2">Run the Photo Through an AI Compliance Check</h2>
+              <h2 className="blog-h2">Run the Photo Through an Automatic Check</h2>
             </div>
-            <p className="blog-p">Even a well-taken photo can fail on small technical details. An AI passport photo service checks everything automatically and fixes common issues — background removal, head centering, lighting normalization — before you submit.</p>
+            <p className="blog-p">Even a well-taken photo can fail on small technical details. Express Passport Photo replaces the background with white, sizes and centers your head, and tells you what its checks find. It can miss things, so look the photo over yourself as well.</p>
             <div className="compare-grid">
               <div className="compare-card pro">
                 <div className="compare-card-head">AI service (Express Passport Photo)</div>
                 <div className="compare-card-body">
-                  {['Automatic background removal', 'Head size check', 'Eye openness check', 'Lighting correction', '100% acceptance guarantee', '30 seconds, $0.99'].map((t) => (
+                  {['White background added for you', 'Head size and position check', 'Open eyes check', 'Lighting check', 'You do the final check yourself', 'Free during our beta'].map((t) => (
                     <div key={t} className="compare-row">{t}</div>
                   ))}
                 </div>
@@ -405,7 +405,7 @@ export default function PassportPhotoAtHomePage() {
               <div className="compare-card studio">
                 <div className="compare-card-head">Printing without a check</div>
                 <div className="compare-card-body">
-                  {['Manual background setup required', 'No head size verification', 'No technical compliance check', 'Risk of rejection at submission', 'Reprint cost if rejected', 'CVS/Walgreens: $14–17'].map((t) => (
+                  {['Manual background setup required', 'No head size check', 'No lighting check', 'Problems are easier to miss', 'You do every check yourself', 'CVS/Walgreens: $14–17'].map((t) => (
                     <div key={t} className="compare-row">{t}</div>
                   ))}
                 </div>
@@ -418,11 +418,11 @@ export default function PassportPhotoAtHomePage() {
               <div className="blog-section-num">7</div>
               <h2 className="blog-h2">Print or Submit Digitally</h2>
             </div>
-            <p className="blog-p">Once you have your compliant photo, you have two options:</p>
+            <p className="blog-p">Once you have checked your photo, you have two options:</p>
             <div className="steps">
               {[
-                { title: 'Digital submission (fastest)', body: 'If you are applying for a US passport online or renewing by mail, you can upload the digital photo file directly. No printing required. Express Passport Photo gives you a digital file optimized for online submission.' },
-                { title: 'Physical print at CVS or Walgreens', body: 'If your application requires a printed photo, send the digital file to your nearest CVS or Walgreens photo center for same-day printing. Two 2×2 inch prints typically cost $1–3 when you supply the digital file.' },
+                { title: 'Digital submission', body: 'If you renew your US passport online, you upload a digital photo instead of a print. The State Department says not to use a photo edited with AI or other digital tools, so read its rules before you upload one from a tool like ours.' },
+                { title: 'Physical print at CVS or Walgreens', body: 'If your application requires a printed photo, take the digital file to a CVS or Walgreens photo center for same-day printing. Ask for exactly 2×2 inches, because photo kiosks often enlarge a picture to fill the sheet. Two prints typically cost $1–3 when you supply the digital file.' },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -435,7 +435,7 @@ export default function PassportPhotoAtHomePage() {
             </div>
             <div className="callout success">
               <div className="callout-label">Pro tip</div>
-              <p>Order your AI-processed photo first ($0.99), then send it to CVS for printing. Total cost: under $5. Compare this to the $14.99 CVS studio charges to do it for you.</p>
+              <p>Make your photo first, free during our beta, then print it at CVS. Total cost: under $5. Compare this to the $14.99 CVS studio charges to do it for you.</p>
             </div>
           </div>
 
@@ -457,7 +457,7 @@ export default function PassportPhotoAtHomePage() {
             </div>
             <div className="callout danger" style={{marginTop: 20}}>
               <div className="callout-label">Important</div>
-              <p>A rejected passport photo delays your application by 2–4 weeks. If your travel date is firm, use an AI service with a guarantee rather than risking rejection with an unverified photo.</p>
+              <p>A rejected passport photo delays your application by 2–4 weeks. If your travel date is firm, check your photo against the official requirements before you send it, or have it taken by a professional.</p>
             </div>
           </div>
 
@@ -491,7 +491,7 @@ export default function PassportPhotoAtHomePage() {
               </Link>
               <Link href="/upload" style={{display:'flex', alignItems:'center', gap:8, fontSize:14, fontWeight:600, color:'#2563EB', textDecoration:'none'}}>
                 <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
-                Get your AI passport photo — $0.99
+                Get your AI passport photo — free
               </Link>
             </div>
           </div>
@@ -499,14 +499,14 @@ export default function PassportPhotoAtHomePage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our AI is trained on the US State Department&apos;s passport photo guidelines and ICAO international standards. We wrote this guide to help travelers avoid the most common rejection reasons and get a compliant photo from home.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool adds a white background, sizes your photo to the official dimensions and runs automatic checks. It is in free beta. We wrote this guide to help travelers avoid the most common rejection reasons.</div>
           </div>
 
           <div className="blog-cta">
-            <h2>Skip the setup — let AI handle it</h2>
-            <p>Upload any selfie. We&apos;ll remove the background, check compliance, and deliver a government-ready photo in 30 seconds.</p>
+            <h2>Let AI help with your photo</h2>
+            <p>Upload a photo. We add a white background, size it to 2×2 inches and run automatic checks. Free during our beta — please check it before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get started — $0.99
+              Get started — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

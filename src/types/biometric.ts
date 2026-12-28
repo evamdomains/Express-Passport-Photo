@@ -119,12 +119,27 @@ export interface ImageQualityMetrics {
   overExposureScore?: number;
   /** |left−right| mean face luminance, 0..255 — lighting balance. (exposure) */
   lightingBalanceScore?: number;
-  /** Fraction of deep-shadow face pixels, 0..1. (exposure) */
+  /** Fraction of the face's bare skin in deep shadow, 0..1. (exposure) */
   shadowScore?: number;
+  /** Light on the whites of the eyes against a normal photo, in stops (-1 = half). Missing when no white shows. (exposure) */
+  eyeLight?: number;
+  /** Light on the brightest things in and around the face, in the same unit. (exposure) */
+  sceneLight?: number;
   /** Nose-bridge ÷ cheek strong-edge ratio — high ⇒ eyeglasses frame present. */
   glassesScore?: number;
+  /** Focus and cover of the face, for the free beta (see face-clarity.ts). */
+  clarity?: ClarityMetrics;
   /** True when pixel sampling succeeded; false → metrics unknown (skip, don't fail). */
   measured: boolean;
+}
+
+/** Whether the face can be made out. Limits and verdicts are in src/lib/face/face-clarity.ts. */
+export interface ClarityMetrics {
+  /** Width of the clearest edges, in pixels of a face 256 px wide. Lower = sharper. */
+  blur: number;
+  /** Redness of the nose and of the mouth compared with the skin between the eyes. Far below 0 = covered. */
+  nose: number;
+  mouth: number;
 }
 
 /** Normalized crop rectangle. Values may fall outside [0,1] → server pads with white. */

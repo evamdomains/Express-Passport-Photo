@@ -4,12 +4,12 @@ import Link from 'next/link';
 const CANONICAL = 'https://expresspassportphoto.com/blog/baby-passport-photo';
 
 export const metadata: Metadata = {
-  title: 'Baby Passport Photo Requirements 2026: How to Get One That Passes',
-  description: 'Baby passport photos must meet the exact same US government requirements as adult photos. Here is how to take a compliant photo of a newborn or infant at home — and avoid the most common rejection reasons.',
+  title: { absolute: 'Baby Passport Photo Requirements 2026: How to Take One' },
+  description: 'Baby passport photo requirements for 2026, and how to photograph a newborn or infant at home. Plus the most common rejection reasons and how to avoid them.',
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: 'Baby Passport Photo Requirements 2026: How to Get One That Passes',
-    description: 'Babies need passport photos too — and the requirements are identical to adults. Here is the setup that works for newborns, and how AI makes the technical parts automatic.',
+    title: 'Baby Passport Photo Requirements 2026: How to Take One at Home',
+    description: 'Babies need passport photos too — and the requirements are identical to adults. Here is the setup that works for newborns, and how AI can help with the technical parts.',
     url: CANONICAL,
     siteName: 'Express Passport Photo',
     type: 'article',
@@ -17,19 +17,19 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Baby Passport Photo: How to Get One That Passes',
-    description: 'White background, eyes open, no parent in frame. Here is how to get a government-compliant photo of a newborn in under 10 minutes.',
+    title: 'Baby Passport Photo: How to Take One at Home',
+    description: 'White background, eyes open, no parent in frame. Here is how to photograph a newborn at home in about 10 minutes.',
   },
 };
 
 const FAQ = [
   { q: 'Can a parent\'s hands be visible in a baby\'s passport photo?', a: 'No. The State Department requires that no other person appear in the photo — including hands, arms, or any part of a parent or guardian. Lay the baby on a flat surface instead of holding them. If hands are accidentally in frame, the photo will be rejected.' },
-  { q: 'Does my baby\'s eyes need to be open in the passport photo?', a: 'Yes. The eyes must be open and visible, looking toward the camera. This is one of the most common rejection reasons for infant photos. Take 20 or more shots and choose the frame with the clearest, most open eyes.' },
+  { q: 'Does my baby\'s eyes need to be open in the passport photo?', a: 'Open eyes are best, but the State Department says it is okay if a baby\'s eyes are not entirely open. All other children need their eyes open. Take 20 or more shots and choose the frame with the clearest, most open eyes.' },
   { q: 'What if my baby is too young to hold their head up?', a: 'Use the laying-down method. Place the baby on a flat white surface — a white bedsheet or foam board works perfectly. The camera shoots from above (or at a slight angle). The baby does not need to hold their head up, and the background is automatically white.' },
-  { q: 'Can I use a car seat for the baby\'s passport photo?', a: 'No. Car seats are almost always gray or beige, which does not meet the plain white background requirement. The State Department will reject any photo where the background is not plain white with no visible pattern or color.' },
+  { q: 'Can I use a car seat for the baby\'s passport photo?', a: 'Yes, if you cover it with a plain white or off-white sheet first. The State Department suggests this, or laying the baby on a sheet. Do not leave the car seat itself showing, and make sure there are no shadows on the baby\'s face.' },
   { q: 'How long is a baby\'s US passport valid?', a: 'A US passport issued to a child under 16 is valid for 5 years (not 10 years like adult passports). You will need to apply for a new passport with a new photo when it expires. Both parents or guardians must consent and typically must appear in person for minor passport applications.' },
-  { q: 'Can I take a baby passport photo myself at home?', a: 'Yes. You do not need a studio. Lay the baby on a white surface, use natural window light (no flash), and take photos from above with your phone camera. Upload the best shot to Express Passport Photo — AI removes the background, corrects the crop, and verifies all requirements automatically. The whole process takes under 10 minutes.' },
-  { q: 'What expression is required for a baby passport photo?', a: 'The photo should show a neutral expression or natural smile — whatever the baby naturally does. Unlike adults, babies are not expected to maintain a strict neutral expression. The key requirements are eyes open, mouth closed or slightly open naturally, and face clearly visible.' },
+  { q: 'Can I take a baby passport photo myself at home?', a: 'Yes. You do not need a studio. Lay the baby on a white surface, use natural window light (no flash), and take photos from above with your phone camera. You can upload the best shot to Express Passport Photo, where AI replaces the background, sizes the crop and runs automatic checks. Please check the result yourself before you use it.' },
+  { q: 'What expression is required for a baby passport photo?', a: 'The photo should show a neutral expression or natural smile — whatever the baby naturally does. Unlike adults, babies are not expected to maintain a strict neutral expression. The key requirements are eyes open if possible, mouth closed or slightly open naturally, and face clearly visible.' },
 ];
 
 const jsonLd = {
@@ -37,10 +37,10 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'Article',
-      headline: 'Baby Passport Photo Requirements 2026: How to Get One That Passes',
-      description: 'Baby passport photos must meet the exact same US government requirements as adult photos. Here is how to take a compliant photo of a newborn or infant at home.',
+      headline: 'Baby Passport Photo Requirements 2026: How to Take One at Home',
+      description: 'Baby passport photos must meet the exact same US government requirements as adult photos. Here is how to photograph a newborn or infant at home.',
       datePublished: '2026-10-30',
-      dateModified: '2026-10-30',
+      dateModified: '2026-12-24',
       author: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       publisher: { '@type': 'Organization', name: 'Express Passport Photo', url: 'https://expresspassportphoto.com' },
       mainEntityOfPage: { '@type': 'WebPage', '@id': CANONICAL },
@@ -188,14 +188,14 @@ export default function BabyPassportPhotoPage() {
               <span className="blog-tag">Family Travel</span>
               <span className="blog-meta">October 30, 2026 · 7 min read</span>
             </div>
-            <h1 className="blog-h1">Baby Passport Photo Requirements 2026: How to Get One That Passes (Every Time)</h1>
+            <h1 className="blog-h1">Baby Passport Photo Requirements 2026: How to Take One at Home</h1>
             <p className="blog-lead">Babies need passports too — and the government holds their photos to the exact same standards as adults. Here is the setup that works for newborns and infants, and how to avoid the rejection reasons that trip most parents up.</p>
             <div className="stat-tiles">
               {[
                 { val: '5 yrs', label: 'Infant passport validity' },
                 { val: '10 min', label: 'Typical home photo session' },
-                { val: '$0.99', label: 'AI compliance check' },
-                { val: '100%', label: 'Acceptance guarantee' },
+                { val: 'Free', label: 'Our photo tool (beta)' },
+                { val: '2×2 in', label: 'Photo size' },
               ].map(s => (
                 <div key={s.val} className="stat-tile">
                   <div className="stat-val">{s.val}</div>
@@ -277,9 +277,9 @@ export default function BabyPassportPhotoPage() {
                 { title: 'Choose the right light', body: 'Natural window light is ideal. Place the baby near a window with indirect daylight — not in direct sunlight (too harsh, causes shadows). If using a lamp, position it to the side rather than directly above. Never use camera flash: it blows out the baby\'s face and can create red-eye.' },
                 { title: 'Position the baby', body: 'Lay the baby on their back on the white surface. Make sure their head, face, and a small amount of shoulder are visible. Their face should be centered in the frame. Check that no hands, feet, or pillows are visible at the edges of the shot.' },
                 { title: 'Get their attention and take many shots', body: 'To get the baby to look toward the camera, make a sound above the lens — a gentle coo, a soft noise, or have someone stand behind you and make eye contact with the baby. Take at least 20–30 photos in quick succession. Babies blink, look away, and shift constantly. You only need one good frame.' },
-                { title: 'Check the best shot before uploading', body: 'Look for: eyes open and visible, face centered, no hands in frame, white background visible, photo is in focus. A slightly imperfect photo (minor head tilt) is fixable by AI. A photo with a parent\'s hand in frame is not.' },
-                { title: 'Upload to Express Passport Photo', body: 'Upload your best shot. The AI removes the background, corrects the crop to exactly 2×2 inches, verifies head size (70–80% of frame), checks lighting balance, and confirms resolution. Your compliant photo is ready to download in 30 seconds.' },
-                { title: 'Print and submit', body: 'Send the file to CVS or Walgreens for same-day printing ($1–3). The printed photo is your baby\'s passport photo — attach it to the DS-11 application form and submit at a passport acceptance facility.' },
+                { title: 'Check the best shot before uploading', body: 'Look for: eyes open and visible, face centered, no hands in frame, white background visible, photo is in focus. Keep the head as straight as you can. A photo with a parent\'s hand in the frame needs to be taken again.' },
+                { title: 'Upload to Express Passport Photo', body: 'Upload your best shot. The AI replaces the background with white, crops the photo to 2×2 inches with the head at 50–69% of the frame, and checks the lighting and sharpness. You then download one JPEG. Please check it before you use it.' },
+                { title: 'Print and submit', body: 'Print the photo at exactly 2×2 inches, for example at a CVS or Walgreens photo counter ($1–3). Measure the print with a ruler, then attach it to the DS-11 application form and submit at a passport acceptance facility.' },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -326,7 +326,7 @@ export default function BabyPassportPhotoPage() {
                 { reason: 'Eyes closed or not visible', fix: 'Take 30+ shots during an alert, awake period. Make sounds above the camera lens to draw eye contact. Pick the frame with the clearest, most open eyes.' },
                 { reason: 'Background is not plain white', fix: 'Use a white bedsheet or white foam board. Beige, cream, gray, or any patterned surface will be rejected. The background must be pure white with no shadows.' },
                 { reason: 'Shadow on the background or face', fix: 'Use soft window light, not overhead lights or flash. Shoot with the light source to the side of the baby, not directly above. If using the laying-down method, open window blinds partway for even light.' },
-                { reason: 'Head too small or too large in frame', fix: 'The baby\'s head should fill 70–80% of the photo frame. Step closer if the head is too small, or back up if it fills the entire frame. AI auto-corrects this during the crop — upload and let it handle sizing.' },
+                { reason: 'Head too small or too large in frame', fix: 'The baby\'s head should fill 50–69% of the finished photo. Step closer if the head is too small, or back up if it fills the entire frame. Our tool also adjusts the size when it crops the photo.' },
                 { reason: 'Photo is blurry or out of focus', fix: 'Use the rear camera on your phone, not the front selfie camera. Tap the baby\'s face on the screen to lock focus before taking the shot. Ensure there is enough light — dark rooms cause blur.' },
               ].map(item => (
                 <div key={item.reason} className="rejection-item">
@@ -351,13 +351,13 @@ export default function BabyPassportPhotoPage() {
               <div className="blog-section-num">6</div>
               <h2 className="blog-h2">How AI Makes Baby Passport Photos Easier</h2>
             </div>
-            <p className="blog-p">The hardest part of a baby passport photo is the logistics — getting the baby in position, getting their eyes open, keeping the background clean. The technical corrections (background removal, exact crop sizing, resolution check) are the easy part — and AI handles all of them automatically.</p>
+            <p className="blog-p">The hardest part of a baby passport photo is the logistics — getting the baby in position, getting their eyes open, keeping the background clean. AI can help with the technical parts: replacing the background, sizing the crop and checking that the photo is sharp.</p>
             <div className="steps">
               {[
-                { title: 'Upload any clear photo of your baby\'s face', body: 'It doesn\'t need to be perfect. Any background, any room. The AI will fix what it can and flag what it can\'t.' },
-                { title: 'AI removes and replaces the background', body: 'Whatever surface you photographed your baby on gets replaced with the correct government-standard white background. No need to find a perfect white wall.' },
-                { title: 'AI crops to the exact required size', body: 'Head size, centering, and frame dimensions are all corrected automatically. You don\'t need to know the measurement specs.' },
-                { title: 'Compliance is verified before download', body: 'The system checks eye visibility, lighting, resolution, and head size before giving you the final file. If something fails, you see exactly what to fix before you resubmit.' },
+                { title: 'Upload any clear photo of your baby\'s face', body: 'It doesn\'t need to be perfect. Any background, any room. The AI fixes what it can and tells you about other problems it finds.' },
+                { title: 'AI removes and replaces the background', body: 'Whatever surface you photographed your baby on gets replaced with a plain white background.' },
+                { title: 'AI crops to the 2×2 inch size', body: 'Head size, centering, and frame dimensions are adjusted automatically.' },
+                { title: 'You see what the checks found', body: 'The tool checks eye visibility, lighting, sharpness, and head size, and tells you what to fix. It can miss things, so look the photo over yourself as well.' },
               ].map((s, i) => (
                 <div key={i} className="step-item">
                   <div className="step-n">{i + 1}</div>
@@ -370,7 +370,7 @@ export default function BabyPassportPhotoPage() {
             </div>
             <div className="callout success">
               <div className="callout-label">Bottom line</div>
-              <p>The one thing AI cannot fix is a parent&apos;s hand in frame or closed eyes — those require a new photo. Everything else (background, crop, lighting balance, resolution) is corrected automatically. <strong>Total cost: $0.99.</strong></p>
+              <p>AI cannot fix a parent&apos;s hand in the frame, closed eyes or a blurry photo — those need a new shot. It can replace the background and size the crop. <strong>Cost: free during our beta.</strong></p>
             </div>
           </div>
 
@@ -412,14 +412,14 @@ export default function BabyPassportPhotoPage() {
           <div className="blog-author">
             <div className="blog-author-label">Written by</div>
             <div className="blog-author-name">The Express Passport Photo Team</div>
-            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Every photo is verified against State Department requirements before you download — so your baby&apos;s photo passes the first time.</div>
+            <div className="blog-author-bio">Express Passport Photo is a US-based AI passport photo service. Our tool adds a white background, sizes your photo to the official dimensions and runs automatic checks. It is in free beta.</div>
           </div>
 
           <div className="blog-cta">
-            <h2>Get your baby&apos;s passport photo in 30 seconds</h2>
-            <p>Upload a photo from your phone. AI removes the background, corrects the crop, and verifies compliance. $0.99 — money-back guarantee.</p>
+            <h2>Make your baby&apos;s passport photo for free</h2>
+            <p>Upload a photo from your phone. AI replaces the background, sizes the crop and runs automatic checks. Free during our beta — please check it before you use it.</p>
             <Link href="/upload" className="blog-cta-btn">
-              Get my baby&apos;s passport photo — $0.99
+              Get my baby&apos;s passport photo — free
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7"/></svg>
             </Link>
           </div>

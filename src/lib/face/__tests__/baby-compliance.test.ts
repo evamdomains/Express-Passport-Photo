@@ -112,6 +112,10 @@ describe('baby head', () => {
   it('extreme tilt → FAIL', () => expect(evaluateBabyHeadTilt(makeBabyBio({ roll: 35 })).status).toBe('FAIL'));
   it('small rotation → PASS', () => expect(evaluateBabyHeadRotation(makeBabyBio({ yaw: 15 })).status).toBe('PASS'));
   it('extreme rotation → FAIL', () => expect(evaluateBabyHeadRotation(makeBabyBio({ yaw: 40 })).status).toBe('FAIL'));
+  it('tells parents to move the chin the right way: +pitch means it is down', () => {
+    expect(evaluateBabyHeadRotation(makeBabyBio({ pitch: 40 })).message).toMatch(/^Lift/);
+    expect(evaluateBabyHeadRotation(makeBabyBio({ pitch: -40 })).message).toMatch(/^Lower/);
+  });
 });
 
 describe('baby object/finger/hand gate', () => {

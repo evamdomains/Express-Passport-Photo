@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/reviews' },
   title: 'Customer Reviews',
   description:
-    'Read real customer reviews of Express Passport Photo and leave your own rating — see why thousands trust us for compliant passport & ID photos.',
+    'Read real customer reviews of Express Passport Photo and leave your own rating — see why thousands trust us for passport & ID photos.',
 };
 
 export default function ReviewsPage() {
@@ -22,7 +22,7 @@ export default function ReviewsPage() {
             What our customers <span className="text-brand-600">say</span>
           </h1>
           <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">
-            Real ratings and reviews from people who got compliant passport &amp; ID photos with us.
+            Real ratings and reviews from people who got passport &amp; ID photos with us.
           </p>
         </div>
       </section>

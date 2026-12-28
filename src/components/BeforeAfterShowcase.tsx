@@ -23,12 +23,12 @@ import Image from 'next/image';
 const EXAMPLES = [
   {
     src: '/images/backgrounds/background_2.png', // male — shown on the way up
-    alt: 'Before and after: a raw selfie transformed by AI into a compliant passport photo',
+    alt: 'Before and after: a selfie turned into a passport photo with a white background',
     delay: '0s',
   },
   {
     src: '/images/backgrounds/background_3.png', // female — shown on the way down
-    alt: 'Before and after: a raw selfie transformed by AI into a compliant passport photo',
+    alt: 'Before and after: a selfie turned into a passport photo with a white background',
     delay: '-3s', // inverse phase (half of the 6s loop)
   },
 ];

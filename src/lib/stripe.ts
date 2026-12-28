@@ -2,9 +2,23 @@ import Stripe from 'stripe';
 
 let _stripe: Stripe | null = null;
 export function getStripe(): Stripe {
-  if (!_stripe) _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-02-24.acacia', typescript: true });
+  if (!_stripe) {
+    _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+      apiVersion: '2025-02-24.acacia',
+      typescript: true,
+      ...localEndpoint(),
+    });
+  }
   return _stripe;
 }
+
+/** STRIPE_API_BASE is only set by `npm run local`, which runs a pretend checkout. */
+function localEndpoint(): Pick<Stripe.StripeConfig, 'host' | 'port' | 'protocol'> {
+  if (!process.env.STRIPE_API_BASE) return {};
+  const { hostname, port, protocol } = new URL(process.env.STRIPE_API_BASE);
+  return { host: hostname, port, protocol: protocol === 'http:' ? 'http' : 'https' };
+}
+
 // Alias for callers that destructure stripe.webhooks etc. — lazy on first property access.
 export const stripe: Stripe = new Proxy({} as Stripe, {
   get(_t, prop) { return getStripe()[prop as keyof Stripe]; },

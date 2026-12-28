@@ -1,280 +1,270 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import CameraPreview from './CameraPreview';
-import { detectGlasses } from '@/lib/face/GlassesDetector';
+import CameraStage, { type Tone } from './CameraStage';
+import styles from './CameraCapture.module.css';
+import { FEATURES } from '@/config/features';
+import { DOCUMENT_SPECS } from '@/constants/document-specs';
+import { useCamera } from '@/hooks/useCamera';
+import { grabFrame, useLiveCoach } from '@/hooks/useLiveCoach';
+import { getBiometricConfig } from '@/lib/face/biometric-config';
+import { TICKS, type Issue } from '@/lib/face/live-coach';
+import { allGood, instructionFor, speak, STUCK_HINT, TICK_LABELS, type Audience, type Instruction, type Spoken } from '@/lib/face/live-coach-copy';
+import type { DocumentTypeId } from '@/types/document';
 
-/**
- * Full-screen live camera capture. Its ONLY job is to produce a standard `File`
- * (Camera → Canvas → Blob → File) identical to a file-picker selection, then
- * hand it to `onCapture`. No image processing happens here — the downstream
- * pipeline (MediaPipe, compliance, PhotoRoom, etc.) is unchanged and unaware
- * the photo came from the camera.
- */
-type FacingMode = 'user' | 'environment';
+const icon = (d: string) => (
+  <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+    <path d={d} />
+  </svg>
+);
+const WINDOW = icon('M4 3h16v18H4zM12 3v18M4 12h16');
+const PHONE = icon('M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 5h2');
+const DISTANCE = icon('M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4');
 
-const friendlyError = (err: unknown): string => {
-  const name = err instanceof Error ? err.name : '';
-  switch (name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'Camera access was denied. Please allow camera access in your browser settings, or upload a photo instead.';
-    case 'NotFoundError':
-    case 'DevicesNotFoundError':
-      return 'No camera detected. Please upload a photo instead.';
-    case 'NotReadableError':
-    case 'TrackStartError':
-      return 'Your camera is in use by another app. Close it and try again, or upload a photo instead.';
-    default:
-      return 'Could not start the camera. Please upload a photo instead.';
-  }
+const TIPS: Record<Audience, { icon: ReactNode; title: string; text: string }[]> = {
+  adult: [
+    { icon: WINDOW, title: 'Face a window', text: 'Daylight from the front. No bright light behind you.' },
+    { icon: PHONE, title: 'Camera at eye level', text: 'Not from below or above.' },
+    { icon: DISTANCE, title: 'At arm’s length, or prop it up', text: 'Your shoulders have to fit in the picture.' },
+  ],
+  baby: [
+    { icon: WINDOW, title: 'Go near a window', text: 'Daylight on your baby’s face, not from behind.' },
+    { icon: PHONE, title: 'Lay your baby on a plain white sheet', text: 'Or put the sheet over a car seat.' },
+    { icon: DISTANCE, title: 'Camera straight above the face', text: 'Keep your hands and shadow out of the picture.' },
+  ],
 };
 
+/** Shown while there is no live guide: it is still loading, or can't run in this browser. */
+const BY_HAND: Record<Audience, string> = {
+  adult: 'Fill the oval and look into the lens',
+  baby: 'Get your baby’s face in the oval',
+};
+
+/** For the keyboard and screen readers: the button that led here is gone. */
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
+
+/** What a screen reader hears: every new instruction, but never more than one every few seconds. */
+function useSpoken(text: string, isGood: boolean): string {
+  const [spoken, setSpoken] = useState<Spoken | null>(null);
+  useEffect(() => {
+    const say = () => setSpoken((last) => speak(last, text, performance.now(), isGood));
+    // Not at once: what is gone again in a moment only takes the turn of what matters.
+    const timer = setInterval(say, 400);
+    return () => clearInterval(timer);
+  }, [text, isGood]);
+  return spoken?.text ?? '';
+}
+
+/**
+ * Full-screen live camera that coaches the person to a straight, evenly lit, well
+ * framed photo and then takes it. Its ONLY output is a standard `File` (Camera →
+ * Canvas → Blob → File), identical to a file-picker selection, handed to
+ * `onCapture`. Nothing is altered here, and the downstream pipeline doesn't know
+ * the photo came from the camera.
+ *
+ * The guide is a bonus: the Capture button works without it, whatever it says.
+ */
 export default function CameraCapture({
   onCapture,
   onClose,
+  onUpload = onClose,
+  documentType,
 }: {
   onCapture: (file: File) => void;
   onClose: () => void;
+  /** "Upload a photo instead". */
+  onUpload?: () => void;
+  /** Sets the framing and the limits. Without it, the most demanding document counts. */
+  documentType?: DocumentTypeId;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const [step, setStep] = useState<'tips' | 'camera' | 'photo'>('tips');
+  const [photo, setPhoto] = useState<{ file: File; issues: Issue[] | null } | null>(null);
+  const [captureError, setCaptureError] = useState<string | null>(null);
 
-  const [facingMode, setFacingMode] = useState<FacingMode>('user');
-  const [error, setError] = useState<string | null>(null);
-  const [starting, setStarting] = useState(true);
-  const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
-  const [captured, setCaptured] = useState<{ url: string; file: File } | null>(null);
-  const [glassesWarn, setGlassesWarn] = useState(false);
+  const audience: Audience = documentType && getBiometricConfig(DOCUMENT_SPECS[documentType]).infant ? 'baby' : 'adult';
+  const camera = useCamera(videoRef, step === 'camera', audience === 'baby' ? 'environment' : 'user');
 
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-  }, []);
-
-  const startCamera = useCallback(
-    async (mode: FacingMode) => {
-      setStarting(true);
-      setError(null);
-      stopStream();
-      try {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          throw Object.assign(new Error('unsupported'), { name: 'NotFoundError' });
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: mode, width: { ideal: 1920 }, height: { ideal: 1920 } },
-          audio: false,
-        });
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => {});
-        }
-        // Detect a second camera so we can offer "Switch camera".
-        try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          setHasMultipleCameras(devices.filter((d) => d.kind === 'videoinput').length > 1);
-        } catch {
-          /* enumerateDevices is best-effort */
-        }
-      } catch (err) {
-        console.error('[camera] getUserMedia failed', err);
-        setError(friendlyError(err));
-      } finally {
-        setStarting(false);
-      }
-    },
-    [stopStream],
-  );
-
-  // Start on mount; stop on unmount.
-  useEffect(() => {
-    startCamera('user');
-    closeBtnRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      stopStream();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Throttled live eyeglasses check — keeps Capture disabled while glasses are on.
-  // Reuses the same detector the upload gate uses (no duplicate logic).
-  useEffect(() => {
-    if (captured || error) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = async () => {
-      const video = videoRef.current;
-      if (!cancelled && video && video.videoWidth) {
-        try {
-          const bmp = await createImageBitmap(video);
-          const res = await detectGlasses(bmp);
-          bmp.close?.();
-          if (!cancelled) setGlassesWarn(res.detected);
-        } catch {
-          /* ignore transient frame errors */
-        }
-      }
-      if (!cancelled) timer = setTimeout(tick, 800);
-    };
-    timer = setTimeout(tick, 1000);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [captured, error]);
-
-  const handleSwitch = () => {
-    const next: FacingMode = facingMode === 'user' ? 'environment' : 'user';
-    setFacingMode(next);
-    startCamera(next);
-  };
-
-  const handleCapture = () => {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth) {
-      setError('Could not capture the photo. Please try again.');
-      return;
-    }
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      setError('Could not capture the photo. Please try again.');
-      return;
-    }
-    // Draw the TRUE (un-mirrored) frame — the preview is only mirrored via CSS.
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(
+  const keep = useCallback((still: HTMLCanvasElement, issues: Issue[] | null) => {
+    still.toBlob(
       (blob) => {
-        if (!blob) {
-          setError('Could not capture the photo. Please try again.');
-          return;
-        }
-        const file = new File([blob], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' });
-        stopStream(); // free the camera while previewing
-        setCaptured({ url: URL.createObjectURL(blob), file });
+        if (!blob) return setCaptureError('Could not capture the photo. Please try again.');
+        setPhoto({ file: new File([blob], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' }), issues });
+        setStep('photo'); // this also switches the camera off
       },
       'image/jpeg',
       0.95,
     );
+  }, []);
+
+  const { guide, view, review } = useLiveCoach({
+    videoRef,
+    running: step === 'camera' && !!camera.size && !camera.error,
+    documentType,
+    onPhoto: (still) => keep(still, []),
+  });
+
+  const captureNow = () => {
+    try {
+      const still = grabFrame(videoRef.current!);
+      keep(still, review(still));
+    } catch {
+      setCaptureError('Could not capture the photo. Please try again.');
+    }
   };
 
-  const handleRetake = () => {
-    if (captured) URL.revokeObjectURL(captured.url);
-    setCaptured(null);
-    startCamera(facingMode);
-  };
+  // A modal <dialog> keeps the keyboard and screen readers inside, sits above
+  // everything else (the chat bubble too) and puts the focus back when it closes.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute('open', '');
+    const page = document.documentElement.style;
+    const { overflow } = page;
+    page.overflow = 'hidden';
+    return () => {
+      page.overflow = overflow;
+      dialog.close?.();
+    };
+  }, []);
 
-  const handleUse = () => {
-    if (!captured) return;
-    const { file, url } = captured;
-    URL.revokeObjectURL(url);
-    onCapture(file); // → identical to a file-picker selection
-  };
+  const issue = view?.issue ?? null;
+  const good = !!view && !issue;
+  const tone: Tone = !view ? 'wait' : issue ? 'fix' : view.count ? 'count' : 'good';
+  const instruction: Instruction = captureError
+    ? { text: captureError }
+    : !camera.size
+      ? { text: 'Starting the camera…' }
+      : issue
+        ? instructionFor(issue, audience)
+        : good
+          ? { text: allGood(audience) }
+          : { text: BY_HAND[audience], hint: guide === 'off' ? 'Then tap Capture.' : 'One moment, the guide is starting…' };
+  const hint = view?.stuck ? STUCK_HINT : instruction.hint;
+  const spoken = useSpoken(step !== 'camera' || camera.error ? '' : [instruction.text, hint].filter(Boolean).join('. '), good);
+
+  // Before the beta, glasses always blocked the button. Now they are only advice.
+  const glassesBlock = !FEATURES.FREE_BETA && issue?.code === 'GLASSES';
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-label="Take a live selfie"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      className={styles.dialog}
+      data-step={step}
+      data-guide={guide}
+      data-coach={issue ? [issue.code, issue.toward].filter(Boolean).join(':') : good ? 'GOOD' : ''}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
     >
-      <div className="absolute right-4 top-4">
-        <button
-          ref={closeBtnRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close camera"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
-        >
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18 18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+      <p className="sr-only" aria-live="polite">{spoken}</p>
 
-      {error ? (
-        <div className="max-w-sm rounded-2xl bg-white p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-2xl">📷</div>
-          <p className="text-sm font-medium text-gray-800">{error}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-5 w-full rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-700"
-          >
-            Upload a photo instead
-          </button>
-        </div>
-      ) : captured ? (
-        <CameraPreview src={captured.url} onRetake={handleRetake} onUse={handleUse} />
-      ) : (
-        <div className="flex w-full max-w-md flex-col items-center gap-5">
-          <div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: '3 / 4' }}>
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="h-full w-full object-cover"
-              style={{ transform: facingMode === 'user' ? 'scaleX(-1)' : undefined }}
-            />
-            {/* Face-guide oval */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="h-[70%] w-[58%] rounded-[50%] border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
-            </div>
-            {starting && (
-              <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">Starting camera…</div>
-            )}
-          </div>
-
-          {glassesWarn ? (
-            <p role="alert" className="rounded-lg bg-amber-500/90 px-4 py-2 text-center text-sm font-semibold text-white">
-              ⚠ Remove your glasses before capturing your passport photo.
+      {step === 'tips' && (
+        <div className={styles.card}>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Get ready for your photo</h2>
+            <ul className="mt-5 space-y-4">
+              {TIPS[audience].map((tip) => (
+                <li key={tip.title} className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">{tip.icon}</span>
+                  <span>
+                    <span className="block font-semibold text-gray-900">{tip.title}</span>
+                    <span className="block text-sm text-gray-600">{tip.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="my-5 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
+              We tell you what to change, one step at a time. When everything is right, the photo takes itself.
             </p>
-          ) : (
-            <p className="text-center text-sm text-white/80">Center your face in the oval, look straight at the camera.</p>
-          )}
-
-          <div className="flex w-full items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl bg-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleCapture}
-              disabled={starting || glassesWarn}
-              aria-label="Capture photo"
-              title={glassesWarn ? 'Remove your glasses to enable capture' : undefined}
-              className="rounded-xl bg-brand-600 px-8 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
-            >
-              Capture
-            </button>
-            {hasMultipleCameras && (
-              <button
-                type="button"
-                onClick={handleSwitch}
-                aria-label="Switch camera"
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white transition-colors hover:bg-white/25"
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0 1 14-3m2 8a8 8 0 0 1-14 3" />
-                </svg>
-              </button>
-            )}
+          </div>
+          <div className="space-y-2">
+            <button type="button" autoFocus onClick={() => setStep('camera')} className={styles.primary}>Start camera</button>
+            <button type="button" onClick={onUpload} className={styles.secondary}>Upload a photo instead</button>
+            <button type="button" onClick={onClose} className={styles.quiet}>Cancel</button>
           </div>
         </div>
       )}
-    </div>
+
+      {step === 'camera' && camera.error && (
+        <div className={styles.card}>
+          <div role="alert">
+            <h2 className="text-2xl font-bold text-gray-900">The camera didn’t start</h2>
+            <p className="mb-5 mt-3 text-gray-700">{camera.error}</p>
+          </div>
+          <div className="space-y-2">
+            <button type="button" autoFocus onClick={onUpload} className={styles.primary}>Upload a photo instead</button>
+            <button type="button" onClick={camera.retry} className={styles.secondary}>Try the camera again</button>
+            <button type="button" onClick={onClose} className={styles.quiet}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {step === 'camera' && (
+        // Stays in the page behind an error, because the camera needs its <video> to start again.
+        <div ref={focusOnMount} role="group" aria-label="Camera" tabIndex={-1} className={styles.live} hidden={!!camera.error}>
+          {/* At the top of the screen on purpose: that is where the lens is. */}
+          <div className={styles.say}>
+            {view?.count && <p className={styles.count} key={view.count}>{view.count}</p>}
+            <p className={styles.instruction} data-small={view?.count ? '' : undefined}>{instruction.text}</p>
+            {hint && !view?.count && <p className={styles.hint}>{hint}</p>}
+          </div>
+
+          <CameraStage videoRef={videoRef} size={camera.size} mirrored={camera.mirrored} documentType={documentType} tone={tone} issue={issue} />
+
+          <div className={styles.controls}>
+            <ul className={styles.ticks} aria-label="What is right already">
+              {TICKS.map((tick) => {
+                const ok = !!view?.ticks[tick];
+                return (
+                  <li key={tick} data-ok={ok}>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                      {ok ? <path d="M4.5 10.5l3.5 3.5 7.5-8" /> : <circle cx="10" cy="10" r="6" strokeWidth={2} />}
+                    </svg>
+                    {TICK_LABELS[tick]}
+                    <span className="sr-only">{ok ? ': right' : ': not yet'}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {!camera.mirrored && audience === 'adult' && (
+              <p className={styles.aloud}>Read the steps out loud. Left and right are theirs, not yours.</p>
+            )}
+            <div className={styles.buttons}>
+              <button type="button" onClick={onClose} className={styles.secondary}>Cancel</button>
+              <button type="button" onClick={captureNow} disabled={!camera.size || glassesBlock} className={styles.primary}>
+                Capture
+              </button>
+              {camera.canSwitch && (
+                <button type="button" onClick={camera.switchCamera} aria-label="Switch camera" className={styles.iconButton}>
+                  <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0 1 14-3m2 8a8 8 0 0 1-14 3" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 'photo' && photo && (
+        <CameraPreview
+          file={photo.file}
+          issues={photo.issues}
+          audience={audience}
+          onRetake={() => {
+            setPhoto(null);
+            setCaptureError(null);
+            setStep('camera');
+          }}
+          onUse={() => onCapture(photo.file)} // → identical to a file-picker selection
+        />
+      )}
+    </dialog>
   );
 }

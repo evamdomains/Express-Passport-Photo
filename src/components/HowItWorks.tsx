@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Poppins } from 'next/font/google';
+import { FEATURES } from '@/config/features';
 import styles from './HowItWorks.module.css';
 
 /**
@@ -210,7 +211,7 @@ export default function HowItWorks() {
 
             <div className={styles['card-body']}>
               <h3 className={styles['card-title']}>AI removes background</h3>
-              <p className={styles['card-desc']}>AI instantly removes the background and replaces it with a clean white — then verifies face, position, and lighting.</p>
+              <p className={styles['card-desc']}>AI checks your face, position and lighting, then replaces the background with a clean white one.</p>
               <div className={styles['time-pill']}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" />
@@ -229,7 +230,10 @@ export default function HowItWorks() {
           </div>
 
           {/* ════ CARD 3 ════ */}
-          <article className={styles.card} aria-label="Step 3: Download or pick up at CVS">
+          <article
+            className={styles.card}
+            aria-label={FEATURES.FREE_BETA ? 'Step 3: Download your photo' : 'Step 3: Download or pick up at CVS'}
+          >
             <div className={styles['card-shine']} aria-hidden="true" />
             <div className={styles['step-badge']} aria-hidden="true">
               <div className={styles['radar-ring']} /><div className={styles['radar-ring']} />3
@@ -260,42 +264,50 @@ export default function HowItWorks() {
                 <span className={styles['dl-caption']}>Instant digital file</span>
               </div>
 
-              {/* OR */}
-              <div className={styles['v3-or']} aria-hidden="true">
-                <div className={styles['or-line']} />
-                <div className={styles['or-badge']}>OR</div>
-                <div className={styles['or-line']} />
-              </div>
+              {!FEATURES.FREE_BETA && (
+                <>
+                  {/* OR */}
+                  <div className={styles['v3-or']} aria-hidden="true">
+                    <div className={styles['or-line']} />
+                    <div className={styles['or-badge']}>OR</div>
+                    <div className={styles['or-line']} />
+                  </div>
 
-              {/* CVS column */}
-              <div className={styles['v3-col']}>
-                <span className={styles['v3-label']}>Pick up</span>
-                <div className={styles['cvs-store-wrap']}>
-                  <div className={styles['cvs-storefront']} role="img" aria-label="CVS store">
-                    <div className={styles['cvs-sky']} />
-                    <div className={styles['cvs-building']} />
-                    <div className={styles['cvs-signboard']}>
-                      <div className={styles['cvs-signboard-text']}>CVS</div>
-                    </div>
-                    <div className={styles['cvs-door']} />
-                    <div className={cx('cvs-win', 'L')} />
-                    <div className={cx('cvs-win', 'R')} />
-                  </div>
-                  <div className={styles['print-grid']} role="img" aria-label="Printed passport photos">
-                    {[1, 2, 3, 4].map((n) => (
-                      <div key={n} className={styles['print-cell']}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={AFTER_IMG} alt="" loading="lazy" decoding="async" {...AFTER_DIM} />
+                  {/* CVS column */}
+                  <div className={styles['v3-col']}>
+                    <span className={styles['v3-label']}>Pick up</span>
+                    <div className={styles['cvs-store-wrap']}>
+                      <div className={styles['cvs-storefront']} role="img" aria-label="CVS store">
+                        <div className={styles['cvs-sky']} />
+                        <div className={styles['cvs-building']} />
+                        <div className={styles['cvs-signboard']}>
+                          <div className={styles['cvs-signboard-text']}>CVS</div>
+                        </div>
+                        <div className={styles['cvs-door']} />
+                        <div className={cx('cvs-win', 'L')} />
+                        <div className={cx('cvs-win', 'R')} />
                       </div>
-                    ))}
+                      <div className={styles['print-grid']} role="img" aria-label="Printed passport photos">
+                        {[1, 2, 3, 4].map((n) => (
+                          <div key={n} className={styles['print-cell']}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={AFTER_IMG} alt="" loading="lazy" decoding="async" {...AFTER_DIM} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </>
+              )}
             </div>
 
             <div className={styles['card-body']}>
-              <h3 className={styles['card-title']}>Download or pick up</h3>
-              <p className={styles['card-desc']}>Get an instant download, or pick up 6 pics at your nearest CVS.</p>
+              <h3 className={styles['card-title']}>{FEATURES.FREE_BETA ? 'Download your photo' : 'Download or pick up'}</h3>
+              <p className={styles['card-desc']}>
+                {FEATURES.FREE_BETA
+                  ? 'Save your photo to your phone or computer, and check it before you use it.'
+                  : 'Get an instant download, or pick up 6 pics at your nearest CVS.'}
+              </p>
               <div className={styles['time-pill']}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />

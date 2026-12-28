@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "local": "node local/start.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:local": "node --test local/__tests__/*.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-rekognition": "^3.699.0",

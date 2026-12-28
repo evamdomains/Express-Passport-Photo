@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev          # start dev server on :3000
+npm run local        # whole site on this machine, no keys needed (see local/README.md)
+npm run dev          # start dev server on :3000 (needs real keys in .env.local)
 npm run build        # production build
 npm run type-check   # TypeScript check without emitting
 npm run lint         # ESLint
@@ -40,6 +41,9 @@ Single `orders` table (see `supabase/migrations/`). No auth — orders are looke
 
 ### Store locator
 `/api/stores?zip=XXXXX` geocodes the zip, then calls Google Places Nearby Search for "CVS pharmacy" and "Walgreens pharmacy" in parallel within 10 miles.
+
+### Running without cloud services (`npm run local`)
+`local/start.mjs` starts `next dev` plus one server on 127.0.0.1:54321 whose modules (`local/services/`) answer in the wire formats of Supabase, PhotoRoom, Rekognition, Stripe, Resend and Google Places, so app code and SDKs run unchanged. A service is real only if all its keys are set in `.env.local`. The only hooks in `src/` are the endpoint overrides `PHOTOROOM_API_URL`, `GOOGLE_MAPS_API_BASE` and `STRIPE_API_BASE`, which must stay unset in production. When a migration changes the schema, update `local/services/supabase*.mjs` too. Tests: `npm run test:local`.
 
 ## Environment setup
 Copy `.env.local` and fill in all keys. Stripe price IDs must be created manually in the Stripe Dashboard and pasted in. Supabase storage bucket `photos` must be created as **public**.

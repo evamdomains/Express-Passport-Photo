@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Passport Photo Tips & Guides | Blog',
-  description: 'Expert guides on passport photo requirements, costs, and how to take a compliant photo at home. Save time and money with Express Passport Photo.',
+  description: 'Guides on passport photo requirements, costs, rejections, and how to take a good photo at home. Clear steps from the Express Passport Photo team.',
   alternates: { canonical: 'https://expresspassportphoto.com/blog' },
 };
 
@@ -11,7 +11,7 @@ const POSTS = [
   {
     slug: 'passport-photo-cost-2026',
     title: 'How Much Does a Passport Photo Cost in 2026? (CVS, Walgreens, UPS vs. AI)',
-    excerpt: 'CVS charges $14.99. Walgreens charges $16.99. UPS charges $19.99. AI costs $0.99. Here\'s a full breakdown of every option — and which one is actually worth it.',
+    excerpt: 'CVS charges $14.99. Walgreens charges $16.99. UPS charges $19.99. Our online tool is free during its beta. Here\'s a full breakdown of every option — and what each one includes.',
     date: 'September 8, 2026',
     readTime: '6 min read',
     category: 'Cost & Pricing',
@@ -19,7 +19,7 @@ const POSTS = [
   {
     slug: 'how-to-take-passport-photo-at-home',
     title: 'How to Take a Passport Photo at Home (Step-by-Step Guide)',
-    excerpt: 'You don\'t need a studio to get a government-compliant passport photo. With the right background, lighting, and a phone camera, you can do it yourself in minutes.',
+    excerpt: 'You don\'t need a studio for a US passport photo. With the right background, lighting, and a phone camera, you can take one yourself in minutes.',
     date: 'September 8, 2026',
     readTime: '7 min read',
     category: 'How-To Guide',
@@ -42,7 +42,7 @@ const POSTS = [
   },
   {
     slug: 'baby-passport-photo',
-    title: 'Baby Passport Photo Requirements 2026: How to Get One That Passes (Every Time)',
+    title: 'Baby Passport Photo Requirements 2026: How to Take One at Home',
     excerpt: 'Babies need passports too — and the government holds their photos to the exact same standards as adults. Here is the laying-down method that works for newborns, and how to avoid the 6 most common rejection reasons.',
     date: 'October 30, 2026',
     readTime: '7 min read',
@@ -51,7 +51,7 @@ const POSTS = [
   {
     slug: 'emergency-passport-24-hours',
     title: 'How to Get an Emergency Passport in 24 Hours (2026 Guide)',
-    excerpt: 'Emergency passport appointments are available — but only if you qualify and know exactly how to book one. Here is the step-by-step process, documents you must bring, and how to get a compliant photo the same morning.',
+    excerpt: 'Emergency passport appointments are available — but only if you qualify and know exactly how to book one. Here is the step-by-step process, documents you must bring, and how to get your photo ready the same morning.',
     date: 'November 6, 2026',
     readTime: '8 min read',
     category: 'Urgent Travel',
@@ -71,7 +71,7 @@ export default function BlogPage() {
             Everything you need to know about <span className="text-brand-600">passport photos</span>
           </h1>
           <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">
-            Expert guides to help you get a compliant photo — without the confusion, the trip to the store, or the high price.
+            Clear guides to help you get your photo right — without the confusion or the high price.
           </p>
         </div>
       </section>
@@ -113,13 +113,13 @@ export default function BlogPage() {
         <div className="max-w-5xl mx-auto rounded-3xl bg-brand-600 px-6 py-10 sm:px-12 sm:py-12 text-center text-white shadow-lg">
           <h2 className="text-2xl sm:text-3xl font-bold">Ready to get your passport photo?</h2>
           <p className="mt-3 text-brand-50 leading-relaxed max-w-xl mx-auto">
-            Skip the store. Get a government-compliant photo in 30 seconds for just $0.99.
+            Make your photo at home, free during our beta, and check it before you use it.
           </p>
           <Link
             href="/upload"
             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-brand-700 shadow-sm transition-transform hover:-translate-y-0.5"
           >
-            Get my passport photo — $0.99
+            Get my free passport photo
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
             </svg>

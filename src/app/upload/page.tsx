@@ -2,18 +2,20 @@ import type { Metadata } from 'next';
 import PhotoUploadFlow from '@/components/PhotoUploadFlow';
 import AiPreviewDemo from '@/components/AiPreviewDemo';
 import AutoScrollToStart from '@/components/AutoScrollToStart';
+import { FEATURES } from '@/config/features';
+import { CANADA_RULES_URL } from '@/constants/canada-rules';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/upload' },
-  title: 'Upload Your Photo — Get a Compliant Passport Photo in 60 Seconds',
-  description: 'Upload your selfie and get a print-ready, government-accepted passport photo in under 60 seconds.',
+  title: 'Upload Your Passport Photo — Free',
+  description: 'Upload a selfie and download a passport photo, free during our beta. White background, official size and automatic checks for US and Canadian documents.',
 };
 
 const HERO_TRUST = [
-  'ICAO Compliant',
-  'Government Accepted',
+  'Official Photo Sizes',
+  'Automatic Photo Checks',
   'AI Background Removal',
   'Ready in Under 60 Seconds',
 ];
@@ -28,24 +30,24 @@ const HOW_IT_WORKS = [
   {
     step: '2',
     icon: '🤖',
-    title: 'AI Compliance Check',
-    desc: 'Automatic background removal and validation.',
+    title: 'Automatic Checks',
+    desc: 'We check your photo and replace the background.',
   },
   {
     step: '3',
     icon: '⬇️',
     title: 'Download Passport Photo',
-    desc: 'Print-ready files, ready in seconds.',
+    desc: 'One JPEG, sized for your document.',
   },
 ];
 
 const TRUST_SIGNALS = [
-  { icon: '🏛️', label: 'Government Accepted' },
-  { icon: '✅', label: 'ICAO Compliant' },
-  { icon: '🛡️', label: 'Money-Back Guarantee' },
+  { icon: '🎁', label: 'Free During the Beta' },
+  { icon: '📐', label: 'Official Photo Sizes' },
+  { icon: '✅', label: 'Automatic Photo Checks' },
   { icon: '⚡', label: 'Ready in Under 60 Seconds' },
   { icon: '👤', label: 'No Account Required' },
-  { icon: '🔒', label: 'Photos Deleted Within 48 Hours' },
+  { icon: '🔒', label: FEATURES.FREE_BETA ? 'Photos Not Stored' : 'Photos Deleted Within 48 Hours' },
 ];
 
 export default async function UploadPage({
@@ -55,7 +57,8 @@ export default async function UploadPage({
 }) {
   const sp = await searchParams;
   // No document selected yet → show the selection grid (wide); otherwise the upload step.
-  const choosing = !(sp.document ?? sp.type);
+  const picked = sp.document ?? sp.type;
+  const choosing = !picked;
   return (
     <>
       {/* From the homepage CTA (?autoscroll=1): show the hero, then slide down
@@ -81,13 +84,13 @@ export default async function UploadPage({
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-[1.1] mb-4">
-              Government-Accepted Passport Photos in{' '}
+              Free Online Passport Photos in{' '}
               <span className="text-brand-600">60 Seconds</span>
             </h1>
 
             <p className="text-gray-500 text-base sm:text-lg mb-6 max-w-lg leading-relaxed">
-              Upload any selfie. Our AI removes the background, checks compliance, and generates a
-              print-ready passport photo.
+              Upload a selfie. We replace the background with white, size your photo to the official
+              dimensions and run automatic checks.
             </p>
 
             {/* Trust indicators */}
@@ -104,11 +107,11 @@ export default async function UploadPage({
 
             {/* Secondary text */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-gray-500">
-              <span className="font-semibold text-gray-700">Starting at $0.99</span>
+              <span className="font-semibold text-gray-700">Free during the beta</span>
               <span className="text-gray-300">·</span>
               <span>No Account Required</span>
               <span className="text-gray-300">·</span>
-              <span>100% Money-Back Guarantee</span>
+              <span>Please check your photo before you use it</span>
             </div>
           </div>
 
@@ -129,17 +132,19 @@ export default async function UploadPage({
           <p className="text-gray-500 text-sm sm:text-base">
             {choosing
               ? 'Select the document you need and upload your photo on the next step.'
-              : "Upload a clear, front-facing selfie and we'll handle the rest."}
+              : "Upload a clear, front-facing selfie. We'll replace the background, size it and run automatic checks."}
           </p>
         </div>
 
-        {/* Processing time notice */}
-        <div className="flex items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 mb-6 text-sm text-brand-700">
-          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span>Your photo will be ready in <strong>~45 seconds</strong></span>
-        </div>
+        {/* Processing time notice. Not on the upload step, where it would stay above the finished photo. */}
+        {choosing && (
+          <div className="flex items-center gap-2 bg-brand-50 border border-brand-100 rounded-xl px-4 py-3 mb-6 text-sm text-brand-700">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>Your photo will be ready in <strong>~45 seconds</strong></span>
+          </div>
+        )}
 
         {/* Help customers pass first time: link to the requirements guide. */}
         <a
@@ -156,6 +161,22 @@ export default async function UploadPage({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
           </svg>
         </a>
+
+        {/* Once a Canadian document is picked, the notice beside the upload button says this. */}
+        {choosing && (
+          <p className="mb-6 text-center text-sm text-gray-600 leading-relaxed">
+            Need a photo for Canada? Canada asks for one taken by a commercial photographer or studio and not altered, so{' '}
+            <a
+              href={CANADA_RULES_URL.canadian_passport}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-600 underline"
+            >
+              check the official rules
+            </a>{' '}
+            first.
+          </p>
+        )}
 
         <PhotoUploadFlow />
       </section>

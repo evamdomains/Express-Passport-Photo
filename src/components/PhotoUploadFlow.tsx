@@ -4,74 +4,18 @@ import { useState, useCallback, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DocumentTypeSelector from './DocumentTypeSelector';
 import CompliancePanel from './CompliancePanel';
+import FreePhotoFlow from './FreePhotoFlow';
 import PhotoPicker from './PhotoPicker';
+import ProcessingOverlay from './ProcessingOverlay';
 import type { DocumentTypeId } from '@/types/document';
-import type { BiometricData, ImageQualityMetrics } from '@/types/biometric';
 import { DOCUMENT_SPECS } from '@/constants/document-specs';
 import { getBiometricConfig } from '@/lib/face/biometric-config';
 import { buildGateChecks, gateStepLabels, type GateCheck } from '@/lib/face/compliance-gate';
 import { GLASSES_FAIL_MESSAGE } from '@/lib/face/image-quality';
-import { detectGlassesFromFile, type GlassesResult } from '@/lib/face/GlassesDetector';
+import { detectGlassesFromFile } from '@/lib/face/GlassesDetector';
 import { evaluateBabyCompliance } from '@/lib/face/baby-compliance';
-import { evaluateObjects, type ObjectsAndObstruction, type Box, type DetectedObject } from '@/lib/face/object-compliance';
-import { evaluateEyeOcclusionFromRegions, toComplianceDetections } from '@/lib/face/EyeOcclusionEvaluator';
-import { useFreeCanadianFlow } from '@/hooks/useFreeCanadianFlow';
-import { isFreeCanadianDocument } from '@/config/features';
-
-/** Approximate face bounding box (normalized) from the biometric, for object-overlap checks. */
-function faceBoxFromBio(bio: BiometricData): Box {
-  const W = bio.imageWidth || 1;
-  const H = bio.imageHeight || 1;
-  const chinYNorm = bio.chinY / H;
-  const top = Math.max(0, chinYNorm - bio.faceHeightNorm);
-  const widthNorm = Math.min(1, bio.faceWidth / W);
-  const left = Math.max(0, bio.faceCenterXNorm - widthNorm / 2);
-  return { x: left, y: top, width: widthNorm, height: Math.min(1 - top, bio.faceHeightNorm) };
-}
-
-/**
- * Object detection (YOLOv8 Nano via onnxruntime-web + MediaPipe Hands) — runs
- * for ALL document types before PhotoRoom. Best-effort: any failure returns
- * undefined so the gate still runs (geometric + quality checks still apply).
- */
-async function detectObjects(
-  file: File,
-  bio: BiometricData,
-  infant: boolean,
-): Promise<
-  | { objects: ObjectsAndObstruction; objectSharpness: number | null; detections: DetectedObject[] }
-  | undefined
-> {
-  try {
-    const { detectObjectsFromFile } = await import('@/lib/face/ObjectDetectorYolo');
-    const { detections, objectSharpness } = await detectObjectsFromFile(file);
-    // `detections` (raw, with normalized bboxes) are also returned so the caller can
-    // feed the eye-occlusion evaluator (hand/object over the eye region).
-    return { objects: evaluateObjects(detections, faceBoxFromBio(bio), { infant }), objectSharpness, detections };
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * Run MediaPipe measurement in the browser. Returns the biometric AND the
- * pixel-based image-quality metrics. `error` is true only when MediaPipe itself
- * couldn't run (model/decode failure) — a detected-no-face is returned as a
- * normal biometric with faceDetected:false.
- */
-async function measureFace(
-  file: File,
-  docType: DocumentTypeId,
-): Promise<{ bio?: BiometricData; quality?: ImageQualityMetrics; error?: boolean }> {
-  try {
-    const cfg = getBiometricConfig(DOCUMENT_SPECS[docType]);
-    const { analyzeImageFile } = await import('@/lib/face/FaceAnalysisService');
-    const { bio, quality } = await analyzeImageFile(file, cfg);
-    return { bio, quality };
-  } catch {
-    return { error: true };
-  }
-}
+import { measureFace, measurePhoto } from '@/lib/face/measure-photo';
+import { FEATURES, isFreeCanadianDocument } from '@/config/features';
 
 type Step = 'select-type' | 'path-choice' | 'contact' | 'upload';
 type ReviewType = 'ai' | 'human';
@@ -79,91 +23,20 @@ type ReviewType = 'ai' | 'human';
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const MAX_BYTES = 10 * 1024 * 1024;
 
-const PROCESSING_STEPS = [
-  { label: 'Removing background…', pct: 35 },
-  { label: 'Analyzing face & compliance…', pct: 70 },
-  { label: 'Generating print-ready files…', pct: 95 },
-];
-
-function ProcessingOverlay() {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    // Animate to the current step's percentage
-    const target = PROCESSING_STEPS[stepIndex].pct;
-    const timer = setInterval(() => {
-      setPct((p) => {
-        if (p >= target) {
-          clearInterval(timer);
-          return p;
-        }
-        return p + 1;
-      });
-    }, 20);
-    return () => clearInterval(timer);
-  }, [stepIndex]);
-
-  useEffect(() => {
-    if (stepIndex >= PROCESSING_STEPS.length - 1) return;
-    const delay = stepIndex === 0 ? 12000 : 18000;
-    const t = setTimeout(() => setStepIndex((i) => i + 1), delay);
-    return () => clearTimeout(t);
-  }, [stepIndex]);
-
-  return (
-    <div className="py-8 text-center space-y-6">
-      <div className="text-5xl animate-pulse">⚡</div>
-      <div>
-        <p className="font-semibold text-gray-800 text-lg">{PROCESSING_STEPS[stepIndex].label}</p>
-        <p className="text-sm text-gray-400 mt-1">Your photo will be ready in ~45 seconds</p>
-      </div>
-      {/* Progress bar */}
-      <div className="mx-auto max-w-xs">
-        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-brand-600 rounded-full transition-all duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="flex justify-between mt-1.5 text-xs text-gray-400">
-          {PROCESSING_STEPS.map((s, i) => (
-            <span key={s.label} className={i <= stepIndex ? 'text-brand-600 font-medium' : ''}>
-              {s.pct}%
-            </span>
-          ))}
-        </div>
-      </div>
-      {/* Step checklist */}
-      <ul className="text-sm space-y-2 inline-block text-left">
-        {PROCESSING_STEPS.map((s, i) => (
-          <li key={s.label} className={`flex items-center gap-2 ${i < stepIndex ? 'text-green-600' : i === stepIndex ? 'text-brand-600' : 'text-gray-300'}`}>
-            {i < stepIndex ? (
-              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-            ) : i === stepIndex ? (
-              <span className="w-4 h-4 border-2 border-brand-600 rounded-full shrink-0 inline-block animate-spin border-t-transparent"/>
-            ) : (
-              <span className="w-4 h-4 border-2 border-gray-200 rounded-full shrink-0 inline-block"/>
-            )}
-            {s.label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Document cards link to ?document=<id>; existing internal links use ?type=<id>.
-  const preselected = (searchParams.get('document') ?? searchParams.get('type')) as DocumentTypeId | null;
+  const requested = (searchParams.get('document') ?? searchParams.get('type')) as DocumentTypeId | null;
+  // Every document is free during the beta, so an id that isn't can only be a mistyped
+  // link. Show the documents to choose from instead of the paid options.
+  const preselected = FEATURES.FREE_BETA && requested && !isFreeCanadianDocument(requested) ? null : requested;
 
   // When a page scopes the selector to a single document type, preselect it.
   const initialDocType = preselected ?? (allowedTypes?.length === 1 ? allowedTypes[0] : null);
 
-  // Free Canadian documents skip the "Instant AI vs Expert Review" choice and go
-  // straight to the photo picker (Take Live Selfie / Upload Existing Photo).
+  // Free documents skip the "Instant AI vs Expert Review" choice and go straight to
+  // the photo picker (Take Live Selfie / Upload Existing Photo) in <FreePhotoFlow>.
   const [step, setStep] = useState<Step>(
     preselected ? (isFreeCanadianDocument(preselected) ? 'upload' : 'path-choice') : 'select-type',
   );
@@ -177,19 +50,12 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
   // idle = upload UI · gate = compliance panel · generating = server fallback overlay
   // generating = AI server pipeline (PhotoRoom etc.) · submitting = human-review
   // upload (no PhotoRoom — just stores the photo, then goes to the $0 checkout).
-  const [phase, setPhase] = useState<'idle' | 'gate' | 'generating' | 'submitting' | 'free-done'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'gate' | 'generating' | 'submitting'>('idle');
   const [gateChecks, setGateChecks] = useState<GateCheck[] | null>(null);
   const [serverRunning, setServerRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const bioRef = useRef<BiometricData | null>(null);
-  const qualityRef = useRef<ImageQualityMetrics | null>(null);
-  const objectsRef = useRef<ObjectsAndObstruction | null>(null);
-  const objectSharpnessRef = useRef<number | null>(null);
-  const glassesRef = useRef<GlassesResult | null>(null);
-
-  // FREE Canadian flow (temporary, flag-gated). When active for the selected
-  // document, "Generate" downloads the JPEG directly — no order/checkout/editor.
-  const { isFreeCanadian, generateAndDownload } = useFreeCanadianFlow();
+  // What the browser measured about the photo; the server checks it again.
+  const measuredRef = useRef<Awaited<ReturnType<typeof measurePhoto>>>(null);
 
   // Keep the step in sync with the URL. Clicking a document card navigates to
   // ?document=<id> (same route, no remount), which flips this flow to the
@@ -197,7 +63,7 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
   useEffect(() => {
     if (preselected) {
       setDocType(preselected);
-      // Free Canadian → straight to the picker (AI path); everyone else → path-choice.
+      // Free → straight to the picker; everyone else → path-choice.
       if (isFreeCanadianDocument(preselected)) {
         setReviewType('ai');
         setStep((s) => (s === 'select-type' ? 'upload' : s));
@@ -232,49 +98,8 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
    * (or as a fallback when MediaPipe couldn't run) — this is the only path that
    * reaches /api/process-photo, so PhotoRoom never sees a non-compliant image.
    */
-  /**
-   * FREE Canadian flow — isolated from the premium pipeline. Compliance already
-   * passed (this runs after the gate); here we call /api/free-process-photo, which
-   * runs PhotoRoom + generates the JPEG and returns it for direct download. No
-   * order, checkout, storage, email, preview, or editor navigation.
-   */
-  const runFreeCanadian = async () => {
-    if (!file || !docType) return;
-    try {
-      const res = await generateAndDownload({
-        file,
-        documentTypeId: docType,
-        biometric: bioRef.current ?? undefined,
-        quality: qualityRef.current ?? undefined,
-        objects: objectsRef.current ?? undefined,
-        objectSharpness: objectSharpnessRef.current,
-        glasses: glassesRef.current ?? undefined,
-      });
-      if (res.ok) {
-        setServerRunning(false);
-        setPhase('free-done');
-      } else {
-        setError(res.errors[0] ?? 'Could not generate your photo.');
-        setServerRunning(false);
-        setPhase('idle');
-        setGateChecks(null);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
-      setServerRunning(false);
-      setPhase('idle');
-      setGateChecks(null);
-    }
-  };
-
   const runServer = async () => {
     if (!file || !docType) return;
-    // Route Canadian documents to the free flow while the flag is on. Everything
-    // below (order → PhotoRoom → editor → checkout) stays exactly as the premium flow.
-    if (isFreeCanadian(docType)) {
-      await runFreeCanadian();
-      return;
-    }
     try {
       const orderRes = await fetch('/api/orders', {
         method: 'POST',
@@ -288,14 +113,15 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
       form.append('photo', file);
       form.append('documentTypeId', docType);
       form.append('orderId', orderId);
-      if (bioRef.current) form.append('biometric', JSON.stringify(bioRef.current));
+      const { bio, extras } = measuredRef.current ?? {};
+      if (bio) form.append('biometric', JSON.stringify(bio));
       // Send the pixel-quality + object-detection results so the server can
       // re-enforce the strict gate (it has no canvas / ObjectDetector of its own).
-      if (qualityRef.current) form.append('quality', JSON.stringify(qualityRef.current));
-      if (objectsRef.current) form.append('objects', JSON.stringify(objectsRef.current));
-      if (objectSharpnessRef.current != null) form.append('objectSharpness', String(objectSharpnessRef.current));
+      if (extras?.quality) form.append('quality', JSON.stringify(extras.quality));
+      if (extras?.objects) form.append('objects', JSON.stringify(extras.objects));
+      if (extras?.objectSharpness != null) form.append('objectSharpness', String(extras.objectSharpness));
       // AI glasses verdict — so the server re-enforces it before PhotoRoom.
-      if (glassesRef.current) form.append('glasses', JSON.stringify(glassesRef.current));
+      if (extras?.glasses) form.append('glasses', JSON.stringify(extras.glasses));
 
       const processRes = await fetch('/api/process-photo', { method: 'POST', body: form });
       const data = (await processRes.json()) as { error?: string };
@@ -390,11 +216,9 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
     setGateChecks(null);
     setPhase('gate'); // shows "Analyzing…" until the checks are ready
 
-    const { bio, quality, error: mpError } = await measureFace(file, docType);
-    bioRef.current = bio ?? null;
-    qualityRef.current = quality ?? null;
-
-    if (mpError || !bio) {
+    const measured = await measurePhoto(file, docType);
+    measuredRef.current = measured;
+    if (!measured) {
       // MediaPipe couldn't run → fall back to the server pipeline (which keeps
       // its own no-face / multiple-face safety net). App stays usable.
       setPhase('generating');
@@ -402,38 +226,8 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
       return;
     }
 
-    // Object detection (YOLOv8 Nano + Hands) runs for ALL document types — after
-    // face, before the geometric checks. Best-effort: skipped only if it can't load.
-    const infant = !!getBiometricConfig(DOCUMENT_SPECS[docType]).infant;
-    const detection = bio.faceDetected ? await detectObjects(file, bio, infant) : undefined;
-    objectsRef.current = detection?.objects ?? null;
-    objectSharpnessRef.current = detection?.objectSharpness ?? null;
-
-    // AI eyeglasses detection (ONNX model → heuristic fallback). Runs before the
-    // gate so glasses block generation (no PhotoRoom) just like every other rule.
-    const glasses = bio.faceDetected ? await detectGlassesFromFile(file) : undefined;
-    glassesRef.current = glasses ?? null;
-
-    // Eye OCCLUSION (adult only): does a detected object cover the eye region? Uses
-    // the eye regions built from landmarks (bio.eyeRegions) + the object detections.
-    // Inert (PASS) when there are no occluding detections. Attached to bio so the
-    // gate + server re-enforce the same combined Eye Visibility decision.
-    let bioForGate: BiometricData = bio;
-    if (!infant && bio.eyeRegions && detection?.detections) {
-      const eyeOcclusion = evaluateEyeOcclusionFromRegions(
-        bio.eyeRegions,
-        toComplianceDetections(detection.detections),
-      );
-      bioForGate = { ...bio, eyeOcclusion };
-    }
-    bioRef.current = bioForGate;
-
-    const gateResult = buildGateChecks(bioForGate, DOCUMENT_SPECS[docType], {
-      quality,
-      objects: detection?.objects,
-      objectSharpness: detection?.objectSharpness ?? null,
-      glasses,
-    });
+    const { bio, extras } = measured;
+    const gateResult = buildGateChecks(bio, DOCUMENT_SPECS[docType], extras);
 
     // Baby-compliance dev log — confirms the decision + that PhotoRoom only runs on PASS.
     if (getBiometricConfig(DOCUMENT_SPECS[docType]).infant) {
@@ -446,8 +240,8 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
         tilt: bio.roll,
         yaw: bio.yaw,
         pitch: bio.pitch,
-        glassesDetected: glasses?.detected ?? false,
-        detectedObjects: detection?.objects?.detectedObjects?.map((d) => d.label) ?? [],
+        glassesDetected: extras.glasses?.detected ?? false,
+        detectedObjects: extras.objects?.detectedObjects?.map((d) => d.label) ?? [],
         decision: gateResult.passed ? 'PASS' : 'FAIL',
         failedChecks: gateResult.checks.filter((c) => c.status === 'FAIL').map((c) => c.label),
         photoRoomWillBeCalled: gateResult.passed,
@@ -473,15 +267,18 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
     setError(null);
     setFile(null);
     setPreview(null);
-    bioRef.current = null;
-    qualityRef.current = null;
-    objectsRef.current = null;
-    objectSharpnessRef.current = null;
+    measuredRef.current = null;
   };
 
   const resetFile = () => { setFile(null); setPreview(null); setError(null); };
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim());
+
+  // Free documents leave the paid flow here. Path-choice is skipped, so "Back" returns
+  // to a clean document selector (never reveals the hidden AI/Expert choice).
+  if (step === 'upload' && docType && isFreeCanadianDocument(docType)) {
+    return <FreePhotoFlow key={docType} documentTypeId={docType} onBack={() => router.push('/upload#start')} />;
+  }
 
   // Compliance gate: analyzing spinner until checks are ready, then the panel.
   if (phase === 'gate') {
@@ -508,32 +305,6 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
   // Fallback (MediaPipe unavailable): the original server-processing overlay.
   if (phase === 'generating') {
     return <ProcessingOverlay />;
-  }
-
-  // FREE Canadian flow — done. The JPEG has already downloaded. No checkout,
-  // pricing, order summary, email, or human-review UI is shown here.
-  if (phase === 'free-done') {
-    return (
-      <div className="py-16 text-center max-w-sm mx-auto">
-        <div className="text-5xl mb-3">✅</div>
-        <p className="font-bold text-gray-900 text-xl">Your passport photo is ready!</p>
-        <p className="text-sm text-gray-500 mt-2">
-          Your <span className="font-medium">passport-photo.jpeg</span> has been downloaded. Check your Downloads folder.
-        </p>
-        <button
-          onClick={() => runFreeCanadian()}
-          className="mt-6 w-full bg-brand-50 text-brand-700 border border-brand-200 py-3 rounded-xl font-medium hover:bg-brand-100 transition-colors"
-        >
-          ↓ Download again
-        </button>
-        <button
-          onClick={handleRetry}
-          className="mt-3 w-full bg-brand-600 text-white py-3.5 rounded-xl font-bold hover:bg-brand-700 transition-colors"
-        >
-          Create another photo
-        </button>
-      </div>
-    );
   }
 
   // Human review: just uploading the photo before the $0 checkout — NO
@@ -685,12 +456,7 @@ function PhotoUploadFlowInner({ allowedTypes }: { allowedTypes?: DocumentTypeId[
       {step === 'upload' && (
         <div>
           <button
-            onClick={() => {
-              // Free Canadian skips path-choice, so "Back" returns to a clean
-              // document selector (never reveals the hidden AI/Expert choice).
-              if (docType && isFreeCanadianDocument(docType)) router.push('/upload#start');
-              else setStep(reviewType === 'human' ? 'contact' : 'path-choice');
-            }}
+            onClick={() => setStep(reviewType === 'human' ? 'contact' : 'path-choice')}
             className="text-sm text-brand-600 hover:underline mb-4 block"
           >
             ← Back

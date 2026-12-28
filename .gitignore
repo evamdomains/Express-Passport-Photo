@@ -31,3 +31,6 @@ yarn-error.log*
 next-env.d.ts
 
 .claude.zip
+
+# `npm run local`: local database, photos, emails and generated secrets
+/.local-data/

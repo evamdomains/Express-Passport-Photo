@@ -20,24 +20,50 @@ export interface QualityChecks {
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * Face-region exposure thresholds (0–255 luminance scale). Single source of
- * truth shared by the browser gate (evaluateExposure, below) and the server
- * analyzer (src/lib/exposure-analysis.ts imports this), so both agree.
+ * Limits for the light on the face. The numbers they judge come from measureExposure()
+ * in ./exposure-metrics, and evaluateExposure() below is the only verdict, so the
+ * browser gate and the server always agree. Set on the site's example photos and on
+ * copies with other skin tones, beards, walls, lamps and shadows; not yet confirmed on
+ * customers' photos.
  */
 export const EXPOSURE = {
-  darkPx: 45, // a face pixel below this counts as "very dark"
+  darkPx: 45, // a face pixel (0–255) below this counts as "very dark"
   brightPx: 235, // above this counts as a blown highlight
-  underFailMean: 70, // mean face luminance below → underexposed (FAIL)
-  underWarnMean: 95,
+
+  // Too dark, in stops against a normal photo. Skin tone doesn't matter: a well-lit face
+  // of any tone has eyes above -1.1, and three stops too little light puts them below -2.1.
+  eyesWarn: -1.7,
+  eyesFail: -2.1,
+  sceneDark: -0.9,
+  brightFace: 95, // a face this bright (mean, 0–255) isn't too dark, whatever the rest says
+  nearlyBlack: 35, // when no eye white can be seen, only a face darker than this is refused
+
+  // Too bright. Very fair skin reaches 16% above `brightPx` in good light, so while the
+  // eyes look normal it takes more.
   overWarnMean: 200,
-  overFailMean: 218, // mean above → overexposed (FAIL)
+  overFailMean: 218,
   overBlownWarn: 0.06, // blown-highlight fraction
   overBlownFail: 0.15,
-  balanceWarn: 30, // |left−right| luminance
-  balanceFail: 60,
-  shadowWarn: 0.18, // deep-shadow fraction
-  shadowFail: 0.35,
-  shadowDelta: 50, // "deep shadow" = more than this below the face mean
+  eyesBright: 1,
+  fairBlownWarn: 0.18,
+  fairBlownFail: 0.3,
+
+  // Brightness of the face (mean, 0–255). Decides alone only for numbers that came without
+  // the light on eyes and scene, as an older page sends them.
+  underFailMean: 70,
+  underWarnMean: 95,
+
+  // Side light: |left−right| as a share of the face's own brightness, so dark and
+  // light skin are judged alike. Measured on faces relit with a known lamp: evenly
+  // lit ones score up to 0.18, one side getting 1.5× the light 0.15–0.20, 1.75×
+  // 0.21–0.27, and 2×, where half the face clearly sits in shadow, 0.26–0.33.
+  balanceWarn: 0.185,
+  balanceFail: 0.22,
+
+  // Share of the bare skin in deep shadow. Even light: up to 0.10, beards, fringes and
+  // headscarves included. A strong lamp above or below 0.12–0.27, a cast shadow 0.12–0.55.
+  shadowWarn: 0.11,
+  shadowFail: 0.15,
 } as const;
 
 /**
@@ -74,45 +100,79 @@ export function evaluateGlasses(m?: Pick<ImageQualityMetrics, 'measured' | 'glas
 }
 
 /**
- * Exposure verdict from the browser-measured face-region metrics. Mirrors the
- * server analyzer's logic. PASS when metrics are unmeasured (never fabricate a
- * failure from missing data — the server analyzer is the authoritative backstop).
+ * The verdict on the light, for the browser gate and the server alike. PASS when
+ * nothing was measured: a failure is never made up from missing data. A WARNING is
+ * shown on photos we accept, so it advises and doesn't say that something is wrong.
  */
-export function evaluateExposure(m?: ImageQualityMetrics): AxisResult {
+export function evaluateExposure(m?: Partial<ImageQualityMetrics>): AxisResult {
   if (!m || !m.measured || m.meanBrightness == null) {
     return { status: 'PASS', message: 'Exposure not measured.' };
   }
   const mean = m.meanBrightness;
-  const over = m.overExposureScore ?? 0;
-  const balance = m.lightingBalanceScore ?? 0;
+  const oneSided = (m.lightingBalanceScore ?? 0) / Math.max(1, mean);
   const shadow = m.shadowScore ?? 0;
 
-  const fail =
-    mean < EXPOSURE.underFailMean ||
-    mean > EXPOSURE.overFailMean ||
-    over > EXPOSURE.overBlownFail ||
-    balance > EXPOSURE.balanceFail ||
-    shadow > EXPOSURE.shadowFail;
-  const warn =
-    mean < EXPOSURE.underWarnMean ||
-    mean > EXPOSURE.overWarnMean ||
-    over > EXPOSURE.overBlownWarn ||
-    balance > EXPOSURE.balanceWarn ||
-    shadow > EXPOSURE.shadowWarn;
-  const status = fail ? 'FAIL' : warn ? 'WARNING' : 'PASS';
+  // Most basic problem first: when two are equally bad, that is the one to fix.
+  const problems = [
+    {
+      ...tooDark(m, mean),
+      failing: 'The face is too dark (underexposed). Face a window or lamp and take the photo again.',
+      advice: 'The photo is a little dark. Facing a window or lamp gives a safer photo.',
+    },
+    {
+      ...tooBright(m, mean),
+      failing: 'The face is too bright (overexposed). Turn off the flash or move away from the strong light, and take the photo again.',
+      advice: 'The light on the face is a little strong. Softer light, without flash, gives a safer photo.',
+    },
+    {
+      fail: oneSided > EXPOSURE.balanceFail,
+      warn: oneSided > EXPOSURE.balanceWarn,
+      failing: 'One side of the face is in shadow. Face a window or lamp so the light falls evenly on both sides, and take the photo again.',
+      advice: 'One side of the face is a little darker than the other. Facing a window or lamp gives a safer photo.',
+    },
+    {
+      fail: shadow > EXPOSURE.shadowFail,
+      warn: shadow > EXPOSURE.shadowWarn,
+      failing: 'There are deep shadows on the face. Face a window or lamp at eye level, with nothing covering the face, and take the photo again.',
+      advice: 'There are light shadows on the face. Facing a window or lamp at eye level gives a safer photo.',
+    },
+  ];
+  const failed = problems.find((p) => p.fail);
+  const warned = problems.find((p) => p.warn);
+  return {
+    status: failed ? 'FAIL' : warned ? 'WARNING' : 'PASS',
+    value: round(mean),
+    message: failed?.failing ?? warned?.advice ?? 'Face exposure looks good.',
+  };
+}
 
-  const message =
-    status === 'PASS'
-      ? 'Face exposure looks good.'
-      : mean < EXPOSURE.underWarnMean
-        ? 'Face looks underexposed (too dark). Use even, front-facing lighting.'
-        : mean > EXPOSURE.overWarnMean || over > EXPOSURE.overBlownWarn
-          ? 'Face looks overexposed (too bright / blown highlights).'
-          : balance > EXPOSURE.balanceWarn
-            ? 'Uneven lighting across the face. Face an even light source.'
-            : 'Deep facial shadows detected. Use even, front-facing lighting.';
+type Light = Partial<ImageQualityMetrics>;
 
-  return { status, value: round(mean), message };
+/**
+ * Dark skin is not a dark photo, so the whites of the eyes decide. They never refuse
+ * alone, since lashes or a frown can shade them: the scene has to be dark as well, or,
+ * with a bright window behind the person, the face.
+ */
+function tooDark({ eyeLight, sceneLight }: Light, mean: number): { fail: boolean; warn: boolean } {
+  if (sceneLight == null) return { fail: mean < EXPOSURE.underFailMean, warn: mean < EXPOSURE.underWarnMean };
+  if (eyeLight == null) return { fail: mean < EXPOSURE.nearlyBlack, warn: false };
+  if (mean >= EXPOSURE.brightFace) return { fail: false, warn: false };
+  const darkScene = sceneLight < EXPOSURE.sceneDark;
+  return {
+    fail: eyeLight < EXPOSURE.eyesFail && (darkScene || mean < EXPOSURE.underFailMean),
+    warn: eyeLight < EXPOSURE.eyesWarn && darkScene,
+  };
+}
+
+/** Very fair skin is not a burnt-out photo either: there the eyes are not too bright. */
+function tooBright({ eyeLight, overExposureScore: blown = 0 }: Light, mean: number): { fail: boolean; warn: boolean } {
+  if (eyeLight != null && eyeLight < EXPOSURE.eyesBright) {
+    return { fail: blown > EXPOSURE.fairBlownFail, warn: blown > EXPOSURE.fairBlownWarn };
+  }
+  return {
+    fail: mean > EXPOSURE.overFailMean || blown > EXPOSURE.overBlownFail,
+    warn: mean > EXPOSURE.overWarnMean || blown > EXPOSURE.overBlownWarn,
+  };
 }
 
 /**
